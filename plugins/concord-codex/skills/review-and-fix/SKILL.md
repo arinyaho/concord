@@ -29,12 +29,14 @@ For a change, fix two commits now: the head, and the base, which is the merge ba
 
 ## 2. Write the review request
 
-Give paths and commands wherever they exist. Text that exists only in your conversation, or in a tracker no command can print, is saved to a file among your working documents, and you give that path. Copy nothing else. Fill every row, and write "none" or "unavailable" where that is the truth.
+Give paths and commands wherever they exist. Text that exists only in your conversation, or in a tracker no command can print, is saved to a file among your working documents, and you give that path. Copy nothing else. Fill every row, and write "none" or "unavailable" where that is the truth. Resolve [the conformance procedure](../check-conformance/references/procedure.md) from this installed skill and give its absolute path to the reviewer. Pin documents and implementation to the inspected revisions and give snapshots for mutable sources such as tickets. Mark the target as an authoritative requirement source only when the caller has established that role.
 
 ```
 Target kind: <design document | ticket | change>
 Target: <path | ticket URL or the command that prints it | `git -C <repo> diff <base>...<head>`>
 Must satisfy: <design document: the ticket or brief it answers | ticket: the design it implements and its parent ticket | change: the ticket's acceptance criteria and plan, and the design document — as paths, URLs, or commands>
+Conformance procedure: <absolute installed path>
+Conformance scope (optional): <assigned criteria or sections, and any authority or precedence decisions with sources>
 Related repositories:
 - <local path> — <what connects it: submodule pin, package version, shared format, API>
 - <name> — unavailable (no local checkout)
@@ -54,7 +56,7 @@ Start one subagent of your own harness in a fresh context, on the most capable m
 - Under Codex, only when no subagent can be started, run one separate Codex process in the same checkout, with these flags exactly: `codex exec --cd <checkout> --sandbox workspace-write --skip-git-repo-check "<prompt>"`.
 - Never start another vendor's agent.
 
-The result has three parts: **Findings** (each with a severity of `blocker`, `should-fix`, or `minor`, a location, a reason, and evidence), **Unverified** (what it could not check and why), and **Covered** (what it read).
+The result has three parts: **Findings** (each with a severity of `blocker`, `should-fix`, or `minor`, a location, a reason, and evidence), **Unverified** (what it could not check and why), and **Covered** (what it read and the conformance report). Keep the report when returning the outcome to a caller.
 
 ## 4. Verify and fix
 
@@ -62,7 +64,7 @@ The result has three parts: **Findings** (each with a severity of `blocker`, `sh
 2. Fix every accepted `blocker` and `should-fix`. For a change, commit the fixes in ordinary commits.
 3. Fix a `minor` when the fix is small. Collect the other minors into one follow-up ticket in the project's tracker, or return them when the caller asked for the outcome to be returned.
 
-A finding that needs a choice changing the acceptance criteria, the scope, or the design is a product decision: put it to the user with the options and your recommendation, and go on with the findings that do not depend on it.
+A finding or source conflict that needs a choice changing the acceptance criteria, the scope, or the design is a product decision: put it to the user with the options and your recommendation, and go on with the findings that do not depend on it.
 
 ## 5. Recheck
 
@@ -73,6 +75,8 @@ Start a new reviewer, as in step 3, with a recheck request:
 ```
 Recheck. Do not repeat the broad review.
 Target: <as before, with the new head for a change>
+Conformance procedure: <same absolute installed path>
+Conformance scope: <pinned requirements, affected conformance rows, and evidence for the new target>
 Findings and decisions:
 - <finding> — <fixed in <commit> | rejected because <evidence> | moved to <follow-up ticket>>
 Check: whether each fix resolves its finding, and whether a fix introduced a defect in the lines it touched.
@@ -87,7 +91,7 @@ When a later merge of the base changes lines the review covered, ask for a reche
 
 Write the outcome where the work's state lives, or return it when the caller asked for that. Nothing else is stored.
 
-- **Ticket:** a comment with the reviewed commit (or the document and its commit), each finding with its severity and what was done about it, any fix that was not rechecked, each rejected finding with its evidence, and the unverified items. For a design document, the comment goes on the ticket the document belongs to.
+- **Ticket:** a comment with the reviewed commit (or the document and its commit), each finding with its severity and what was done about it, any fix that was not rechecked, each rejected finding with its evidence, and the unverified items. Include the conformance report or link to its recorded copy, with any recheck revisions. For a design document, the comment goes on the ticket the document belongs to.
 - **Pull request body**, when there is one: the same summary.
 
 If a `blocker` is still open, keep the pull request a draft (or leave the design or ticket unapproved), list the open finding in the record, and go on with work that does not depend on it.

@@ -40,7 +40,9 @@ Move the ticket to in progress before stage 3, with the tracker commands from th
 
 A criterion no command or observation can decide is a product decision: ask for its rewording, and continue with the criteria that are decidable.
 
-A ticket that comes from `initiative-to-prs`, or already carries a review record, was reviewed. Review any other ticket before work starts: run `review-and-fix` with the ticket as the target, the design it implements and its parent ticket as what it must satisfy, and the related repositories. A finding that changes the acceptance criteria or the scope is a product decision for the user; fix the rest in the ticket.
+An `initiative-to-prs` ticket or one with a review record was reviewed. Review any other ticket before work starts: run `review-and-fix` with the ticket as the target, the design it implements and its parent ticket as what it must satisfy, and the related repositories. A finding that changes the acceptance criteria or the scope is a product decision for the user; fix the rest in the ticket.
+
+If review is skipped and there is an approved design or governing parent, reuse a report matching snapshots, scope, and authority or [compare](../check-conformance/references/procedure.md) the ticket with the applicable sources. Mark approved inputs as authoritative. Record the result and ask before implementing disputed criteria.
 
 ### Stage 2: discriminating red
 
@@ -60,7 +62,7 @@ If the red needs an image built or an environment stood up, build it. If the har
 
 ### Stages 4 and 7: review
 
-Run the `review-and-fix` skill and fill its review request as it says. What is specific to each stage:
+Run `review-and-fix`. Pin inputs and keep the conformance report from that review on the ticket.
 
 | | Stage 4 | Stage 7 |
 |---|---|---|
@@ -72,13 +74,17 @@ Review reads what is in front of it. When the design, the plan, the comments, an
 
 If the review cannot run, write "review not run" and why on the ticket and in the pull request body, and continue.
 
+### Stage 8: final evidence
+
+Attach final-head evidence to the same acceptance criteria, also after a CI fix. Apply the conformance procedure to missing, affected, and stale rows, even if review did not run. Runtime evidence from an earlier head is reference only. Name missing checks.
+
 ### Stage 9: the pull request
 
 1. Push the branch and open the pull request as a draft. It may be opened earlier, after the first push, so that CI runs.
 2. Write the body (see "The pull request body") and run the documentation sweep.
 3. Put the pull request link on the ticket and read it back.
 4. Wait for CI on the head commit with one blocking wait. When it fails for a reason the change caused, fix it, push, and wait again, at most twice. After a CI fix, run the stage 8 check again on the new head. When the fix changed code the stage 7 review covered, not only tests or configuration, run a recheck for it if that review has one of its two left; otherwise say in the record that the fix was not rechecked. A failure that remains, or one outside the change (a download, a registry, a runner), is recorded on the ticket and in the body; the pull request stays a draft, and your report says so.
-5. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence on the ticket or in the body. Otherwise it stays a draft, and the body and the ticket list what is open.
+5. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence of fulfillment on the ticket or in the body. Require current-head runtime evidence. A confirmed mismatch of a binding design requirement is a blocker. Otherwise it stays a draft and both records list what is open.
 
 Do not merge. `pr-to-merge` carries the pull request from here, under the user's merge authorization.
 
