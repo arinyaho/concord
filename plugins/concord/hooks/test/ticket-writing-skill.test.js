@@ -20,6 +20,7 @@ const PROPOSAL_SKILL_FILES = [
   'references/visual-authoring.md',
   'references/delivery.md',
 ];
+const SHARED_WORKFLOW_SKILLS = ['review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'find-anti', 'make-anti-ci'];
 
 function read(file) {
   return fs.readFileSync(file, 'utf8');
@@ -194,7 +195,7 @@ pluginInstallE2ETest('plugin-install e2e: clean Claude and Codex installs discov
   assert.equal(codex, claude);
   assert.equal(codexTicketToPr, claudeTicketToPr);
   assert.equal(codexInitiativeToPrs, claudeInitiativeToPrs);
-  for (const skill of ['review-and-fix', 'coordinate-sessions', 'pr-to-merge']) {
+  for (const skill of SHARED_WORKFLOW_SKILLS) {
     assert.equal(
       read(path.join(codexInstall.installedPath, 'skills', skill, 'SKILL.md')),
       read(path.join(claudeInstall.installPath, 'skills', skill, 'SKILL.md')),
@@ -209,12 +210,12 @@ pluginInstallE2ETest('plugin-install e2e: clean Claude and Codex installs discov
   assert.equal(codexProposal, claudeProposal);
   assert.ok(claudeSkills?.includes('concord:ticket-to-pr'));
   assert.ok(claudeSkills?.includes('concord:initiative-to-prs'));
-  for (const skill of ['review-and-fix', 'coordinate-sessions', 'pr-to-merge']) assert.ok(claudeSkills?.includes(`concord:${skill}`), skill);
+  for (const skill of SHARED_WORKFLOW_SKILLS) assert.ok(claudeSkills?.includes(`concord:${skill}`), skill);
   assert.ok(!claudeSkills?.includes('concord:review-until-lgtm'));
   assert.ok(claudeSkills?.includes('concord:proposal-package-authoring'));
   assert.match(codexSkills, /(?:^|\n)- concord:ticket-to-pr: /);
   assert.match(codexSkills, /(?:^|\n)- concord:initiative-to-prs: /);
-  for (const skill of ['review-and-fix', 'coordinate-sessions', 'pr-to-merge']) assert.match(codexSkills, new RegExp(`(?:^|\\n)- concord:${skill}: `), skill);
+  for (const skill of SHARED_WORKFLOW_SKILLS) assert.match(codexSkills, new RegExp(`(?:^|\\n)- concord:${skill}: `), skill);
   assert.doesNotMatch(codexSkills, /concord:review-until-(lgtm|green)|concord:project-manager/);
   assert.match(codexSkills, /(?:^|\n)- concord:proposal-package-authoring: /);
   assert.match(claude, /^---\nname: ticket-writing\ndescription: Use when /);
