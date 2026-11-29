@@ -61,6 +61,17 @@ test('review-and-fix is one broad review with a narrow recheck, recorded on the 
   assert.match(text, /author the user does not trust goes to `review-until-approve`/);
 });
 
+test('review-and-fix challenges the target and retests changed behavior even when independent recheck is skipped', () => {
+  const text = skill('review-and-fix');
+  const request = section(text, '## 2. Write the review request');
+  const recheck = section(text, '## 5. Recheck');
+  assert.match(request, /\(\.\.\/author-critique\/SKILL\.md\)/);
+  assert.match(request, /before-development mode.*self-review mode/);
+  assert.match(request, /reuse completed author critique for the same target snapshot, scope, and binding requirements\. Otherwise run/);
+  assert.match(recheck, /author critique on the fix diff.*every batch/);
+  assert.match(recheck, /even when the independent recheck is skipped or its limit is reached/);
+});
+
 test('the reviewer and the worker instructions are one text on both harnesses', () => {
   // Codex ships no agent definitions, so each skill carries the instructions as a reference file.
   assert.equal(body('plugins/concord/agents/reviewer.md'), read('plugins/concord/skills/review-and-fix/references/reviewer.md'));
@@ -215,13 +226,20 @@ test('the bounds are stated: two rechecks, two CI fixes, one successor per gap',
   assert.match(skill('review-and-fix'), /After the second recheck, stop rechecking/);
   const ttp = skill('ticket-to-pr');
   assert.match(ttp, /fix it, push, and wait again, at most twice/);
-  assert.match(ttp, /run a recheck for it if that review has one of its two left; otherwise say in the record that the fix was not rechecked/);
+  assert.match(ttp, /run a recheck for it if that review has one of its two left\. Otherwise record that no independent recheck ran/);
   assert.match(ttp, /After a CI fix, run the stage 8 check again on the new head/);
   const coord = skill('coordinate-sessions');
   assert.match(coord, /at most once for the same gap/);
   assert.match(coord, /Start no further successor for it/);
   assert.match(coord, /start one successor from those\. If that one also ends without a report, record it in the state document, tell the user, and go on/);
   assert.match(coord, /tell the user which units were built against the earlier text\. Do not restart them yourself/);
+});
+
+test('workflow evidence gathering and troubleshooting reuse a verified red', () => {
+  const initiative = section(skill('initiative-to-prs'), '## 2. Gather evidence');
+  assert.match(initiative, /Reuse applicable evidence.*When evidence is missing or inapplicable, try to reproduce/);
+  const ticket = section(skill('ticket-to-pr'), '## Rationalizations');
+  assert.match(ticket, /The e2e passes, so the fix works.*Reuse matching red evidence or verify/);
 });
 
 test('the codex exec fallback carries the flags an unattended run needs, and the reason is in one place', () => {

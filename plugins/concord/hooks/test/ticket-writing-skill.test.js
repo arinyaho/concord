@@ -87,6 +87,7 @@ test('ticket-to-pr requires a red that reproduces the harm before the design', (
   const skill = read(CLAUDE_TICKET_TO_PR);
   const section = skill.split('### Stage 2: discriminating red\n')[1]?.split('\n### ')[0] ?? '';
   for (const pattern of [/Reproduce the harm, not the mechanism/, /build one that can/, /Record what the run ran against/, /refuse to pass for the wrong reason/]) assert.match(section, pattern);
+  assert.match(section, /Reuse applicable red evidence.*Run the baseline only when that evidence is missing or inapplicable/);
 });
 
 test('ticket-to-pr sorts work by design versus applying a decision, waits once, and hands off through the ticket', () => {
@@ -195,6 +196,14 @@ pluginInstallE2ETest('plugin-install e2e: clean Claude and Codex installs discov
   const codexSkills = JSON.parse(run('codex', ['debug', 'prompt-input'], codexEnv))
     .flatMap(({ content = [] }) => content)
     .find(({ text }) => text?.startsWith('<skills_instructions>'))?.text;
+
+  const authorCritique = 'skills/author-critique/SKILL.md';
+  assert.equal(
+    read(path.join(codexInstall.installedPath, authorCritique)),
+    read(path.join(claudeInstall.installPath, authorCritique)),
+  );
+  assert.ok(claudeSkills?.includes('concord:author-critique'));
+  assert.match(codexSkills, /(?:^|\n)- concord:author-critique: /);
 
   assert.equal(codex, claude);
   assert.equal(codexTicketToPr, claudeTicketToPr);
