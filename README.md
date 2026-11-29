@@ -48,6 +48,10 @@ Each workflow starts from one request. The examples below are what a user would 
 | Workflow | What it does | Harnesses |
 |---|---|---|
 | `review-and-fix` | Has one independent reviewer review a design document, a ticket, or a change of your own, fixes the verified findings, and has the fixes rechecked. | Claude Code, Codex |
+| `check-conformance` | Compares a design, ticket, or implementation against specified requirements and returns criterion-level evidence. | Claude Code, Codex |
+| `check-cross-repo-compatibility` | Checks contracts across repositories for the versions actually selected in each build or deployment scenario. | Claude Code, Codex |
+| `track-gaps` | Updates an existing GAP register from scoped evidence while preserving IDs and history. | Claude Code, Codex |
+| `resolve-gap` | Reproduces and repairs a recorded GAP, verifies the fix, and returns evidence for tracking. | Claude Code, Codex |
 | `deep-review` | Runs one bounded review of a fixed base/head pair with independent reviewers and groups the verified findings by root cause. | Claude Code, Codex |
 | `cicd-efficiency` | Reviews a PR for duplicate CI/CD work, runner memory pressure, and wasted time using actual runs and comparable measurements. | Claude Code, Codex |
 | `ticket-to-pr` | Takes one ticket through acceptance criteria, a failing check, a reviewed design document, implementation, review, a passing check, and a draft pull request that is marked ready when the work is done. | Claude Code, Codex |

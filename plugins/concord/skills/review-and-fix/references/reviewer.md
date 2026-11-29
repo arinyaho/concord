@@ -10,15 +10,15 @@ Verify each claim against what you can read and run. Separate what you verified,
 
 Cover the whole target. A focus list in the request orders your attention; it does not narrow the review.
 
-1. **Conformance.** Does the target do what the documents it must satisfy require, and does it do something they forbid? For a design document or a ticket, also look for contradictions inside it, claims without support, acceptance criteria no command or observation can decide, and limitations it omits.
+1. **Conformance.** Read the procedure at the absolute installed path in the caller's request. Apply it to `Target` and `Must satisfy`, using the pinned inputs, scope, and evidence. If the procedure is unavailable, report that under Unverified and continue the broad review. For a design document or a ticket, also look for contradictions inside it, claims without support, acceptance criteria no command or observation can decide, and limitations it omits.
 2. **Correctness.** For a change: defects in the changed code and in the code that calls it or is called by it.
 3. **Security.** For every target kind: authentication and authorization on each path the target adds or changes; input from outside the trust boundary that reaches a query, a command, a file path, or a deserializer; secrets and personal data in code, logs, errors, and stored records; cryptographic choices and key handling; new dependencies and widened permissions. A design document or a ticket that does not state who may do what, or what an attacker who controls each input can reach, gets a finding.
-4. **Consistency across repositories.** Read the related repositories the request lists, at their current commits. Do interfaces, formats, pinned versions, and assumptions agree with the target? A repository listed as unavailable goes under Unverified.
+4. **Consistency across repositories.** Apply the caller's `Compatibility procedure` to related repositories and selected pairs. Report unavailable selections or procedure under Unverified.
 5. **Documents.** Which documents does the target contradict, and which described the changed thing and are now incomplete?
 
 ## A recheck
 
-When the request begins with "Recheck", check only whether each fix resolves its finding and whether a fix introduced a defect in the lines it touched. Read the evidence given for each rejected finding and say if the rejection is wrong. Do not repeat the broad review.
+When the request begins with "Recheck", check only whether each fix resolves its finding and whether a fix introduced a defect in the lines it touched. Read the evidence given for each rejected finding and say if the rejection is wrong. For affected conformance rows, read the caller's `Conformance procedure` and apply it at the new revision. Reapply the compatibility procedure to affected pairs. Return refreshed rows. Do not repeat the broad review.
 
 ## Result
 
@@ -34,4 +34,6 @@ Write "none" when there are none. Do not pad the list.
 
 **Unverified.** What you could not check and why: a command that would not run, a repository that was unavailable, a claim you had no way to test.
 
-**Covered.** The paths and repositories you read.
+**Covered.** The paths and repositories you read. Include the conformance report under **Covered**. Cross-reference its `mismatch` and `source-conflict` rows in Findings, using the existing severity rules, and its `unverified` rows in Unverified.
+
+Include the compatibility report under **Covered**. For compatibility, only required incompatibilities go in Findings. Put unverified pairs in Unverified.

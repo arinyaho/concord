@@ -40,7 +40,9 @@ Move the ticket to in progress before stage 3, with the tracker commands from th
 
 A criterion no command or observation can decide is a product decision: ask for its rewording, and continue with the criteria that are decidable.
 
-A ticket that comes from `initiative-to-prs`, or already carries a review record, was reviewed. Review any other ticket before work starts: run `review-and-fix` with the ticket as the target, the design it implements and its parent ticket as what it must satisfy, and the related repositories. A finding that changes the acceptance criteria or the scope is a product decision for the user; fix the rest in the ticket.
+An `initiative-to-prs` ticket or one with a review record was reviewed. Review any other ticket before work starts: run `review-and-fix` with the ticket as the target, the design it implements and its parent ticket as what it must satisfy, and the related repositories. A finding that changes the acceptance criteria or the scope is a product decision for the user; fix the rest in the ticket.
+
+If review is skipped and there is an approved design or governing parent, reuse a report matching snapshots, scope, and authority or [compare](../check-conformance/references/procedure.md) the ticket with the applicable sources. Mark approved inputs as authoritative. Record the result and ask before implementing disputed criteria.
 
 ### Stage 2: discriminating red
 
@@ -60,7 +62,7 @@ If the red needs an image built or an environment stood up, build it. If the har
 
 ### Stages 4 and 7: review
 
-Run the `review-and-fix` skill and fill its review request as it says. What is specific to each stage:
+Pin inputs, run `review-and-fix`, and keep the conformance report from that review.
 
 | | Stage 4 | Stage 7 |
 |---|---|---|
@@ -72,24 +74,29 @@ Review reads what is in front of it. When the design, the plan, the comments, an
 
 If the review cannot run, write "review not run" and why on the ticket and in the pull request body, and continue.
 
+### Stage 8: final evidence
+
+Attach final-head evidence to the same acceptance criteria, also after a CI fix. Apply the conformance procedure to missing, affected, and stale rows, even if review did not run. Runtime evidence from an earlier head is reference only. Name missing checks. Check missing or stale compatibility rows.
+
 ### Stage 9: the pull request
 
 1. Push the branch and open the pull request as a draft. It may be opened earlier, after the first push, so that CI runs.
-2. Write the body (see "The pull request body") and run the documentation sweep.
+2. Sweep the docs, commit and push edits, then write the PR body.
 3. Put the pull request link on the ticket and read it back.
-4. Wait for CI on the head commit with one blocking wait. When it fails for a reason the change caused, fix it, push, and wait again, at most twice. After a CI fix, run the stage 8 check again on the new head. When the fix changed code the stage 7 review covered, not only tests or configuration, run a recheck for it if that review has one of its two left; otherwise say in the record that the fix was not rechecked. A failure that remains, or one outside the change (a download, a registry, a runner), is recorded on the ticket and in the body; the pull request stays a draft, and your report says so.
-5. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence on the ticket or in the body. Otherwise it stays a draft, and the body and the ticket list what is open.
+4. Wait for CI on the head once. If the change caused a failure, fix it, push, and wait again, at most twice. After a CI fix, run the stage 8 check again on the new head. If it changed covered code, run a recheck for it if that review has one of its two left; otherwise say in the record that the fix was not rechecked. A persistent or external CI failure keeps the PR draft. Record why on the ticket, in the body, and in your report.
+5. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence of fulfillment on the ticket or in the body. Require current-head runtime evidence. A binding design mismatch or required incompatibility is a blocker. Unverified pairs required for the unit also keep it in draft. Otherwise it stays a draft and both records list what is open.
 
 Do not merge. `pr-to-merge` carries the pull request from here, under the user's merge authorization.
 
 ## One outcome across repositories
 
-When one set of acceptance criteria needs several repositories, keep one ticket and run the stages once per repository: each has its own branch, pull request, and red and green check for the behavior it changes.
+Use the [compatibility procedure](../check-cross-repo-compatibility/references/procedure.md). Pass pairs to review. Before ready, refresh live selections and findings. Handle new blockers through review-and-fix steps 4–5 within the same recheck limit. If a fix moves the head, push and refresh stage 8 evidence and CI. Record selected versions, evidence, and verdicts on the ticket and PR.
 
-- Record the red for the whole outcome once, against the unchanged combined system. A repository's green is not the outcome's green; say which one a result is.
-- A downstream unit records the exact upstream version or artifact it consumed. A proposed version is not a pin.
-- The ticket names one owner of the combined check and keeps the ordered list of units, pull requests, and checks.
-- When the combined check cannot run yet (a release, a pin, or an environment is missing), record it on the ticket with its owner and what unblocks it. The unit pull requests proceed.
+Across repositories, keep one ticket with ordered units, PRs, checks and a combined-check owner. Each repo gets its own branch, PR, red and green.
+
+- Record the red for the whole outcome once, against the unchanged combined system. A unit green does not verify the outcome.
+- Record the upstream artifact actually consumed. A proposed version is not a pin.
+- If the combined check cannot run yet, record the owner and what unblocks it. The unit pull requests proceed if their criteria are met.
 
 ## Stateful changes
 
@@ -149,9 +156,9 @@ Use the terms the code and the documents already use. Edit the body once so that
 
 Sweep the whole branch diff for documents the change **contradicts**: a removed name still asserted elsewhere, a limitation another document describes, an interface the change widened. Search for the identifiers you touched, not only the files you edited.
 
-Then look for what the change leaves **incomplete**: a document that described the thing without stating the invariant you changed has no string to search for. Find those by asking which documents tell an operator what to do with this thing, and read them.
+Look for **incomplete** docs by reading the instructions an operator uses for the changed behavior. Search terms alone can miss an omitted invariant.
 
-Every document the change contradicts is corrected in this pull request. Each incomplete one is corrected here, given to a follow-up ticket, or left unchanged with the reason in the body. If the repository tracks known gaps or limitations, check both ways: whether the change closes a row, and whether it creates a residual that needs one.
+Edit registers only via [track-gaps](../track-gaps/references/procedure.md). Elsewhere fix contradictions and fix or explain incomplete docs. Check known limitations for fixes and new residuals. Before ready, resweep fixes for new and affected GAPs and reconcile new stage 8 or CI evidence, even on the same head. Commit and push register edits, rerun stage 8 and CI, and update the PR body.
 
 ## Rationalizations
 
