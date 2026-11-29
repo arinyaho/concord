@@ -61,6 +61,17 @@ test('review-and-fix is one broad review with a narrow recheck, recorded on the 
   assert.match(text, /author the user does not trust goes to `review-until-approve`/);
 });
 
+test('review-and-fix challenges the target and retests changed behavior even when independent recheck is skipped', () => {
+  const text = skill('review-and-fix');
+  const request = section(text, '## 2. Write the review request');
+  const recheck = section(text, '## 5. Recheck');
+  assert.match(request, /\(\.\.\/author-critique\/SKILL\.md\)/);
+  assert.match(request, /before-development mode.*self-review mode/);
+  assert.match(request, /reuse completed author critique for the same target snapshot, scope, and binding requirements\. Otherwise run/);
+  assert.match(recheck, /author critique on the fix diff.*every batch/);
+  assert.match(recheck, /even when the independent recheck is skipped or its limit is reached/);
+});
+
 test('the reviewer and the worker instructions are one text on both harnesses', () => {
   // Codex ships no agent definitions, so each skill carries the instructions as a reference file.
   assert.equal(body('plugins/concord/agents/reviewer.md'), read('plugins/concord/skills/review-and-fix/references/reviewer.md'));

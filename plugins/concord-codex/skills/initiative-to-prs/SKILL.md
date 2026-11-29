@@ -40,7 +40,9 @@ Keep these classes apart in what you write:
 
 ## 3. Write the design
 
-Write the design document under `docs/`, on a design branch in its own worktree of the repository that owns it: the behavior the initiative commits to, the decisions with what each costs, the alternatives rejected, and the residual exposure. Run the decisions `model-routing.md` names through a Deep model first. Commit it; do not push yet.
+Write the design document under `docs/`, on a design branch in its own worktree of the repository that owns it: the behavior the initiative commits to, the decisions with what each costs, the alternatives rejected, and the residual exposure. Run the decisions `model-routing.md` names through a Deep model first.
+
+Before committing, run [`author-critique`](../author-critique/SKILL.md) in before-development mode on the draft and the unchanged implementation. Check assumptions that span proposed units, including actual consumers, existing data and deployment combinations, and how to verify the combined result. Repair confirmed gaps within the brief. Carry the discriminating checks and their evidence into the proposed tickets and bring binding product choices to the existing checkpoint. Commit the draft locally and do not push yet.
 
 Review it with `review-and-fix` (target: the document; must satisfy: the brief, saved to a working document when it exists only in the conversation). Ask for the outcome to be returned: nothing is written to the tracker before the checkpoint. Keep the record and the minor points.
 
@@ -88,6 +90,7 @@ A tracker field or transition the provider refuses is recorded on the ticket and
 Follow the `coordinate-sessions` skill: one worker per unit, each in its own worktree, each running `ticket-to-pr`, each reporting through its report directory.
 
 - Every worker prompt gives the local path of the design document as `coordinate-sessions` says. Units are cut from the base, never from the design branch, and do not edit the design document.
+- Pass each worker the initiative's applicable author-critique checks and evidence through its ticket. The worker uses `ticket-to-pr` to verify unit-specific assumptions and run self-review, reusing evidence that still matches the unit's inputs.
 - Right after starting the first workers, wait for the design pull request's CI with one blocking shell wait. Mark it ready when its review left no `blocker` open and CI passed; otherwise it stays a draft with the reason in its body.
 - Remove the design worktree only when every unit has ended: `done`, or recorded as not finished.
 - Start the units whose dependencies are met. Run in parallel only units with disjoint files whose contracts cannot change each other.
