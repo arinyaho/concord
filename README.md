@@ -53,6 +53,7 @@ Each workflow starts from one request. The examples below are what a user would 
 | `track-gaps` | Updates an existing GAP register from scoped evidence while preserving IDs and history. | Claude Code, Codex |
 | `resolve-gap` | Reproduces and repairs a recorded GAP, verifies the fix, and returns evidence for tracking. | Claude Code, Codex |
 | `deep-review` | Runs one bounded review of a fixed base/head pair with independent reviewers and groups the verified findings by root cause. | Claude Code, Codex |
+| `cicd-efficiency` | Reviews a PR for duplicate CI/CD work, runner memory pressure, and wasted time using actual runs and comparable measurements. | Claude Code, Codex |
 | `ticket-to-pr` | Takes one ticket through acceptance criteria, a failing check, a reviewed design document, implementation, review, a passing check, and a draft pull request that is marked ready when the work is done. | Claude Code, Codex |
 | `initiative-to-prs` | Turns a product brief, problem report, or set of incomplete tickets into a design and implementation-ready tickets, asks once for approval of the ticket set, and runs each ticket to a pull request with workers. | Claude Code, Codex |
 | `ticket-writing` | Drafts or updates tickets in GitHub Issues, Jira, Notion, or another tracker so another agent can implement from them. | Claude Code, Codex |
