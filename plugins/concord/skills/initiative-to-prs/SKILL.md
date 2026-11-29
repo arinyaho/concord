@@ -26,7 +26,7 @@ Read the project's rules file. Find the brief, the tracker, the repositories and
 This step changes nothing except test state you create and remove yourself.
 
 - Read the brief, the agreed design, related tickets and their comments, the code, and the shipped behavior the report names. Search for duplicate or superseding work.
-- Trace the real caller and the guards before it before you call a code path reachable. Reproduce the reported consequence at the same environment and entry point where you can, and say which coordinates you could not match.
+- Trace the real caller and guards to establish reachability. Reuse applicable evidence under the [author-critique rules](../author-critique/SKILL.md#reuse-review-evidence). When evidence is missing or inapplicable, try to reproduce the reported consequence at the same entry point and environment. Record any mismatch.
 - Remove every account, record, job, or resource you created for evidence, and read back that it is gone.
 
 Keep these classes apart in what you write:

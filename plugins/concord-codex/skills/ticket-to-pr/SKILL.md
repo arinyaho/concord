@@ -83,7 +83,7 @@ Attach final-head evidence to the same acceptance criteria, also after a CI fix.
 1. Push the branch and open the pull request as a draft. It may be opened earlier, after the first push, so that CI runs.
 2. Sweep the docs, commit and push edits, then write the PR body.
 3. Put the pull request link on the ticket and read it back.
-4. Wait for CI on the head once. If the change caused a failure, fix it, push, and wait again, at most twice. After a CI fix, run the stage 8 check again on the new head and use targeted author critique. If it changed covered code, run a recheck for it if that review has one of its two left; otherwise say in the record that the fix was not rechecked. A persistent or external CI failure keeps the PR draft. Record why on the ticket, in the body, and in your report.
+4. Wait for CI on the head once. If the change caused a failure, fix it, push, and wait again, at most twice. After a CI fix, run the stage 8 check again on the new head and use targeted author critique. If it changed covered code, run a recheck for it if that review has one of its two left. Otherwise record that no independent recheck ran. A persistent or external CI failure keeps the PR draft. Record why on the ticket, in the body, and in your report.
 5. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence of fulfillment on the ticket or in the body. Require current-head runtime evidence. A binding design mismatch or required incompatibility is a blocker. Unverified pairs required for the unit also keep it in draft. Otherwise it stays a draft and both records list what is open.
 
 Do not merge. `pr-to-merge` carries the pull request from here, under the user's merge authorization.
@@ -167,7 +167,7 @@ Edit registers only via [track-gaps](../track-gaps/references/procedure.md). Els
 | "The red run needs an image build, I'll add it after the pull request" | Then the pull request asserts something you have not checked. Build the image. |
 | "The comments and the docs both say it works this way" | Comments are claims. Two that agree may be one copied. |
 | "The unit test is red, that's the regression test" | Only if it is red for the harm the ticket names. |
-| "The e2e passes, so the fix works" | Run it against the unchanged code. If it passes there too, it discriminates nothing. |
+| "The e2e passes, so the fix works" | Reuse matching red evidence or verify that this check fails for the right reason on unchanged code. |
 | "The regression test passes locally" | Check that the workflow runs it. A test CI never executes is not coverage. |
 | "The doc sweep is clean, the docs are done" | A sweep finds contradictions. A document that never mentioned the invariant is now incomplete. |
 | "Review found ten things, it is thorough enough" | Review cannot reject a premise the whole diff shares. |

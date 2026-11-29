@@ -36,6 +36,7 @@ Each workflow starts from one request. The examples below are what a user would 
 
 | Workflow | Example request |
 |---|---|
+| `author-critique` | "Challenge this design before implementation." or "Challenge the test evidence for this diff." Verify counterexamples and repair confirmed gaps within scope. |
 | `review-and-fix` | "Review and fix this branch." or "Review docs/design/login.md against issue #212." One reviewer reads the target, what it must satisfy, and the related repositories; the findings are verified and fixed, and the fixes are rechecked, at most twice. The outcome is written on the ticket and in the pull request body. |
 | `review-until-approve` | "Review https://github.com/acme/app/pull/57 until it is approvable." Your session never reads the pull request: a reviewer and a verifier that can read only a prepared copy of it, with no network or GitHub token, find and check the findings, and a script publishes them. Tell it your view ("approach X is fine", "don't flag naming") and both agents take it as your instruction; the notes stay private to you, in a secret gist or a private repository of yours, whichever you choose the first time. Findings are classed as blockers or minor follow-ups; the approving review lists the minors. What turns on judgment, an edited state, or a changed submodule is asked of you, and `decide` records your answer on the pull request. A background watcher reviews the author's pushes and replies and approves when the pull request is ready, with no session open; its questions and approvals appear at your next session start. Say "stop watching" to end it. |
 | `ticket-to-pr` | "Take issue #212 through design, implementation and a PR." |
@@ -47,6 +48,7 @@ Each workflow starts from one request. The examples below are what a user would 
 
 | Workflow | What it does | Harnesses |
 |---|---|---|
+| `author-critique` | Tests a design's assumptions before development or a patch's evidence during self-review, and verifies in-scope fixes. | Claude Code, Codex |
 | `review-and-fix` | Has one independent reviewer review a design document, a ticket, or a change of your own, fixes the verified findings, and has the fixes rechecked. | Claude Code, Codex |
 | `check-conformance` | Compares a design, ticket, or implementation against specified requirements and returns criterion-level evidence. | Claude Code, Codex |
 | `check-cross-repo-compatibility` | Checks contracts across repositories for the versions actually selected in each build or deployment scenario. | Claude Code, Codex |

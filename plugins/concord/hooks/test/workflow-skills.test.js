@@ -226,13 +226,20 @@ test('the bounds are stated: two rechecks, two CI fixes, one successor per gap',
   assert.match(skill('review-and-fix'), /After the second recheck, stop rechecking/);
   const ttp = skill('ticket-to-pr');
   assert.match(ttp, /fix it, push, and wait again, at most twice/);
-  assert.match(ttp, /run a recheck for it if that review has one of its two left; otherwise say in the record that the fix was not rechecked/);
+  assert.match(ttp, /run a recheck for it if that review has one of its two left\. Otherwise record that no independent recheck ran/);
   assert.match(ttp, /After a CI fix, run the stage 8 check again on the new head/);
   const coord = skill('coordinate-sessions');
   assert.match(coord, /at most once for the same gap/);
   assert.match(coord, /Start no further successor for it/);
   assert.match(coord, /start one successor from those\. If that one also ends without a report, record it in the state document, tell the user, and go on/);
   assert.match(coord, /tell the user which units were built against the earlier text\. Do not restart them yourself/);
+});
+
+test('workflow evidence gathering and troubleshooting reuse a verified red', () => {
+  const initiative = section(skill('initiative-to-prs'), '## 2. Gather evidence');
+  assert.match(initiative, /Reuse applicable evidence.*When evidence is missing or inapplicable, try to reproduce/);
+  const ticket = section(skill('ticket-to-pr'), '## Rationalizations');
+  assert.match(ticket, /The e2e passes, so the fix works.*Reuse matching red evidence or verify/);
 });
 
 test('the codex exec fallback carries the flags an unattended run needs, and the reason is in one place', () => {
