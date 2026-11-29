@@ -81,7 +81,7 @@ Attach final-head evidence to the same acceptance criteria, also after a CI fix.
 ### Stage 9: the pull request
 
 1. Push the branch and open the pull request as a draft. It may be opened earlier, after the first push, so that CI runs.
-2. Write the body (see "The pull request body") and run the documentation sweep.
+2. Sweep the docs, commit and push edits, then write the PR body.
 3. Put the pull request link on the ticket and read it back.
 4. Wait for CI on the head once. If the change caused a failure, fix it, push, and wait again, at most twice. After a CI fix, run the stage 8 check again on the new head. If it changed covered code, run a recheck for it if that review has one of its two left; otherwise say in the record that the fix was not rechecked. A persistent or external CI failure keeps the PR draft. Record why on the ticket, in the body, and in your report.
 5. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence of fulfillment on the ticket or in the body. Require current-head runtime evidence. A binding design mismatch or required incompatibility is a blocker. Unverified pairs required for the unit also keep it in draft. Otherwise it stays a draft and both records list what is open.
@@ -156,9 +156,9 @@ Use the terms the code and the documents already use. Edit the body once so that
 
 Sweep the whole branch diff for documents the change **contradicts**: a removed name still asserted elsewhere, a limitation another document describes, an interface the change widened. Search for the identifiers you touched, not only the files you edited.
 
-Then look for what the change leaves **incomplete**: a document that described the thing without stating the invariant you changed has no string to search for. Find those by asking which documents tell an operator what to do with this thing, and read them.
+Look for **incomplete** docs by reading the instructions an operator uses for the changed behavior. Search terms alone can miss an omitted invariant.
 
-Every document the change contradicts is corrected in this pull request. Each incomplete one is corrected here, given to a follow-up ticket, or left unchanged with the reason in the body. If the repository tracks known gaps or limitations, check both ways: whether the change closes a row, and whether it creates a residual that needs one.
+Edit registers only via [track-gaps](../track-gaps/references/procedure.md). Elsewhere fix contradictions and fix or explain incomplete docs. Check known limitations for fixes and new residuals. Before ready, resweep fixes for new and affected GAPs and reconcile new stage 8 or CI evidence, even on the same head. Commit and push register edits, rerun stage 8 and CI, and update the PR body.
 
 ## Rationalizations
 
