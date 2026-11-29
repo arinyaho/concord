@@ -34,11 +34,26 @@ for (const plugin of ['concord', 'concord-codex']) {
     assert.match(skill, /reproduce on the updated target before attempting a compatible patch/);
     assert.match(skill, /If the fix would replace an overlapping user edit, leave the worktree intact/);
     assert.match(skill, /Run the same discriminating check after the repair against the exact changed snapshot, with equivalent assertions, inputs, and conditions/);
-    assert.match(skill, /run it on the pinned pre-repair snapshot under equivalent conditions and reproduce the original mismatch/);
+    assert.match(skill, /the replacement check reproduces the original mismatch on the pinned pre-repair snapshot under equivalent conditions/);
+    assert.match(skill, /Reuse an applicable report for that baseline or run the replacement check there when matching evidence is missing or fresh execution is required/);
     assert.match(skill, /Keep fixed selections pinned and refresh live selections from their authoritative sources/);
     assert.match(skill, /Verify each required combination as selected/);
     assert.match(skill, /A verified fix on a proposed branch leaves the default-branch state open/);
     assert.match(skill, /Limit the handoff to the existing GAP ID and its full recorded obligation/);
     assert.match(skill, /Use update mode only when the caller authorized that register edit/);
+  });
+}
+
+for (const plugin of ['concord', 'concord-codex']) {
+  test(`${plugin} evaluates the original pstack report and reuses the conformance verdict`, () => {
+    const skill = fs.readFileSync(path.join(PLUGINS, plugin, 'skills/resolve-gap/SKILL.md'), 'utf8');
+    assert.match(skill, /Pass the original report by path or verbatim text as evidence to the conformance procedure/);
+    assert.match(skill, /A pre-repair report cannot verify the repaired snapshot/);
+    assert.match(skill, /Reuse sufficient evidence for the same check; run missing checks/);
+    assert.match(skill, /Before handoff, finalize the conformance assessment for the exact current target/);
+    assert.match(skill, /Whether or not a repair was needed, run checks the project requires you to execute/);
+    assert.match(skill, /If a required check fails or remains unverified, record the result and leave resolution pending/);
+    assert.match(skill, /Pass the applicable conformance report rows, including requirement locations, observations, verdicts, and original evidence references/);
+    assert.match(skill, /Leave resolution pending if any required combination is incompatible or unverified/);
   });
 }
