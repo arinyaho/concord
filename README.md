@@ -49,6 +49,7 @@ Each workflow starts from one request. The examples below are what a user would 
 |---|---|---|
 | `review-and-fix` | Has one independent reviewer review a design document, a ticket, or a change of your own, fixes the verified findings, and has the fixes rechecked. | Claude Code, Codex |
 | `check-conformance` | Compares a design, ticket, or implementation against specified requirements and returns criterion-level evidence. | Claude Code, Codex |
+| `check-cross-repo-compatibility` | Checks contracts across repositories for the versions actually selected in each build or deployment scenario. | Claude Code, Codex |
 | `deep-review` | Runs one bounded review of a fixed base/head pair with independent reviewers and groups the verified findings by root cause. | Claude Code, Codex |
 | `ticket-to-pr` | Takes one ticket through acceptance criteria, a failing check, a reviewed design document, implementation, review, a passing check, and a draft pull request that is marked ready when the work is done. | Claude Code, Codex |
 | `initiative-to-prs` | Turns a product brief, problem report, or set of incomplete tickets into a design and implementation-ready tickets, asks once for approval of the ticket set, and runs each ticket to a pull request with workers. | Claude Code, Codex |

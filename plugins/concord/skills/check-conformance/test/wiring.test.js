@@ -34,7 +34,7 @@ for (const plugin of ['concord', 'concord-codex']) {
     assert.match(workflow, /If review is skipped and there is an approved design or governing parent.*before implementing disputed criteria/, "check previously reviewed inputs");
     assert.match(workflow, /Apply the conformance procedure to missing, affected, and stale rows, even if review did not run/);
     assert.match(workflow, /Require current-head runtime evidence/);
-    assert.match(workflow, /A confirmed mismatch of a binding design requirement is a blocker/);
+    assert.match(workflow, /A binding design mismatch or required incompatibility is a blocker/);
     assert.match(workflow, /no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence of fulfillment/);
   });
 }

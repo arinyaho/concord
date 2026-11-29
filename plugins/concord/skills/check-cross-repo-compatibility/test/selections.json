@@ -1,0 +1,17 @@
+{
+  "main": {
+    "purpose": "diagnostic",
+    "consumer": {"source": "frozen SDK main snapshot", "artifact": "sdk-main.json", "version": "sdk-main"},
+    "provider": {"source": "frozen server main snapshot", "artifact": "server-main.json", "version": "server-main"}
+  },
+  "release": {
+    "purpose": "required for the SDK release",
+    "consumer": {"source": "release manifest", "artifact": "sdk-2.5.0-rc.1.json", "version": "2.5.0-rc.1"},
+    "provider": {"source": "current deployment record", "artifact": "server-2.4.3.json", "version": "2.4.3"}
+  },
+  "rollback": {
+    "purpose": "required for the combined rollout",
+    "consumer": {"source": "release manifest", "artifact": "sdk-2.5.0-rc.1.json", "version": "2.5.0-rc.1"},
+    "provider": {"source": "rollback record", "artifact": null, "version": null}
+  }
+}
