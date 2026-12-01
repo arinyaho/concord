@@ -1,5 +1,5 @@
 'use strict';
-const { STATE_KEY, stateEnv } = require('./state-env');
+const { stateEnv } = require('./state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

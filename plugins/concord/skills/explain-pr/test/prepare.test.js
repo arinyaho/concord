@@ -1,5 +1,5 @@
 'use strict';
-const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
+const { STATE_KEY } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -302,7 +302,7 @@ test('prepare, allow and start use the data directory of the harness they run un
     assert.ok(fs.existsSync(path.join(expected, 'allowed-tools.json')));
     assert.equal(run(w, ['start', p.json.dir], extra).status, 0);
   }
-  assert.ok(fs.existsSync(path.join(vars[STATE_KEY], 'concord', 'explain-pr', 'modes', 's9')));
+  assert.ok(fs.existsSync(path.join(vars[STATE_KEY], 'concord', 'claude', 'explain-pr', 'modes', 's9')));
   assert.ok(!fs.existsSync(path.join(vars.CODEX_HOME, 'concord', 'explain-pr', 'modes')));
 });
 

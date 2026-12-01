@@ -2,7 +2,7 @@
 // The watch list, the detached watcher and its check, the notice list, and what the user sees, against the fake
 // GitHub and fake agents of world.js. HOME is an empty directory, so the locator finds no installed copy and the
 // watcher runs this checkout's script.
-const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
+const { stateEnv } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -31,8 +31,8 @@ function watched(opts = {}, interval = '0.05') {
   const w = world(opts);
   const home = tempDir('rua-home-');
   w.extra = { HOME: home, CONCORD_WATCH_INTERVAL: interval };
-  w.data = path.join(w.config, 'concord', 'review-until-approve');
-  w.base = path.join(w.config, 'concord');
+  w.data = path.join(w.config, 'concord', 'claude', 'review-until-approve');
+  w.base = path.join(w.config, 'concord', 'claude');
   w.sh = (args) => {
     const r = w.run([...args], w.extra);
     for (const line of r.out) assert.ok(valid(line), JSON.stringify(line));

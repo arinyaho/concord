@@ -1,5 +1,5 @@
 'use strict';
-const { STATE_KEY, stateEnv } = require('./state-env');
+const { stateEnv } = require('./state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -79,7 +79,7 @@ test('malformed stdin prints nothing and exits 0', () => {
 
 test('the hook reads the Claude Code data directory even when the session id is not in its environment', () => {
   const base = tempDir('rog-cfg-');
-  const dir = path.join(base, 'concord', 'explain-pr');
+  const dir = path.join(base, 'concord', 'claude', 'explain-pr');
   const prepared = path.join(dir, 'prs', 'p');
   fs.mkdirSync(prepared, { recursive: true });
   fs.mkdirSync(path.join(dir, 'modes'));

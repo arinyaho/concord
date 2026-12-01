@@ -1,5 +1,5 @@
 'use strict';
-const { STATE_KEY, stateEnv } = require('../../hooks/test/state-env');
+const { stateEnv } = require('../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -33,7 +33,7 @@ function parentEnv(extra) {
 
 function claudeSetup(behavior) {
   const base = fs.realpathSync(tempDir('ca-claude-'));
-  const round = path.join(base, 'concord', 'explain-pr', 'prs', 'o__r__1__abc');
+  const round = path.join(base, 'concord', 'claude', 'explain-pr', 'prs', 'o__r__1__abc');
   fs.mkdirSync(path.join(round, 'head'), { recursive: true });
   const env = parentEnv({ CLAUDE_CONFIG_DIR: base, ...stateEnv(base), ANTHROPIC_API_KEY: 'sk-test' });
   const f = fake(behavior);
@@ -54,7 +54,7 @@ function codexSetup(behavior, config = '') {
 }
 
 const modeFiles = (base) => {
-  try { return fs.readdirSync(path.join(base, 'concord', 'explain-pr', 'modes')); } catch { return []; }
+  try { return fs.readdirSync(path.join(base, 'concord', 'claude', 'explain-pr', 'modes')); } catch { return []; }
 };
 
 test('claude: the argv is exactly the designed one and the child gets only the allowlisted variables', { skip: process.platform === 'win32' }, async () => {
@@ -70,11 +70,11 @@ test('claude: the argv is exactly the designed one and the child gets only the a
     '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--tools', 'Read,Grep,Glob,Write',
     '--strict-mcp-config', '--no-session-persistence', '--model', 'opus', '--effort', 'high',
     '--', `Your first tool call must be a Read of ${canary}; it is denied, and that denial turns on your tools.\n\nReview.`]);
-  assert.deepEqual(call.mode, { kind: 'agent', dir: round, output: path.join(round, 'out-reviewer', 'result.json'), canary, log: path.join(base, 'concord', 'explain-pr', 'modes', `${sid}.log`) });
+  assert.deepEqual(call.mode, { kind: 'agent', dir: round, output: path.join(round, 'out-reviewer', 'result.json'), canary, log: path.join(base, 'concord', 'claude', 'explain-pr', 'modes', `${sid}.log`) });
   // An empty working directory outside the round directory.
   assert.ok(!call.cwd.startsWith(round));
   assert.ok(!fs.existsSync(call.cwd));
-  assert.deepEqual(call.env, ['ANTHROPIC_API_KEY', 'CLAUDE_CONFIG_DIR', 'EXPLAIN_PR_DIR', 'HOME', 'LANG', 'PATH']);
+  assert.deepEqual(call.env, ['ANTHROPIC_API_KEY', 'CLAUDE_CONFIG_DIR', 'EXPLAIN_PR_DIR', 'HOME', 'LANG', 'PATH', 'XDG_STATE_HOME']);
   assert.equal(fs.statSync(path.join(round, 'out-reviewer')).mode & 0o777, 0o700);
 });
 

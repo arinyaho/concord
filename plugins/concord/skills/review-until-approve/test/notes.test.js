@@ -2,7 +2,7 @@
 // The user's notes: the store the user chooses (a secret gist or a private repository of the account), the keyed hash
 // in the state marker, rounds that wait while the notes are only cached, and the verifier's weighing, against the
 // fake GitHub of world.js. Numbers in test names are the acceptance criteria of the notes ticket.
-const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
+const { stateEnv } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -17,7 +17,7 @@ const STORE = 'rev/rua-private-store';
 const proposal = { findings: [{ severity: 'blocker', file: 'a.js', line: 3, quote: 'bad line', reason: 'r', evidence: 'e' }] };
 const kept = (x = {}) => ({ class: 'blocker', file: 'a.js', line: 3, span: 'bad line', text: 'This line is bad.', reason: null, ...x });
 
-const data = (config) => path.join(config, 'concord', 'review-until-approve');
+const data = (config) => path.join(config, 'concord', 'claude', 'review-until-approve');
 // Every printed line fits the vocabulary and carries neither the notes nor where they are kept.
 function run(w, args, { env = {}, input = '' } = {}) {
   const r = w.run([...args, '--harness', 'claude'], env, input);
@@ -192,7 +192,7 @@ test('5: across a full round, neither the gist id nor the repository name is in 
     w.stdout += w.run(['check', '--harness', 'claude']).stdout;
     const log = fs.readFileSync(path.join(data(w.config), 'log'), 'utf8');
     assert.match(log, /gh notes store: HTTP 502/, store);
-    const notices = (() => { try { return fs.readdirSync(path.join(w.config, 'concord', 'notices')).map((f) => fs.readFileSync(path.join(w.config, 'concord', 'notices', f), 'utf8')).join('\n'); } catch { return ''; } })();
+    const notices = (() => { try { return fs.readdirSync(path.join(w.config, 'concord', 'claude', 'notices')).map((f) => fs.readFileSync(path.join(w.config, 'concord', 'claude', 'notices', f), 'utf8')).join('\n'); } catch { return ''; } })();
     const posted = w.calls().filter((c) => c.a.some((x) => x.startsWith('repos/o/r/'))).map((c) => c.input).join('\n');
     const requests = w.agentRuns().map((a) => JSON.stringify(a)).join('\n');
     const reviews = w.read().reviews.map((r) => r.body).join('\n') + w.read().threads.flatMap((t) => t.comments.nodes.map((c) => c.body)).join('\n');
@@ -262,7 +262,7 @@ test('7: a state whose notes hash the machine cannot obtain runs nothing and ask
     fs.mkdirSync(data(w.config), { recursive: true });
     fs.writeFileSync(path.join(data(w.config), 'watch.json'), JSON.stringify({ entries: { 'o/r#5': { repo: 'o/r', n: 5, login: 'rev', harness: 'claude', model: null, effort: null } } }));
     w.run(['check', '--harness', 'claude']);
-    const lines = fs.readdirSync(path.join(w.config, 'concord', 'notices')).map((f) => fs.readFileSync(path.join(w.config, 'concord', 'notices', f), 'utf8'));
+    const lines = fs.readdirSync(path.join(w.config, 'concord', 'claude', 'notices')).map((f) => fs.readFileSync(path.join(w.config, 'concord', 'claude', 'notices', f), 'utf8'));
     assert.ok(lines.some((l) => l.includes('o/r#5 question notes-store https://github.com/o/r/pull/5')), `${name}: ${lines}`);
   }
 });

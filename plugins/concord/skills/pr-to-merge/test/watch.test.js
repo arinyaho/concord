@@ -1,7 +1,7 @@
 'use strict';
 // The watch list, the detached watcher, the locator, and what the user sees: the SessionStart hooks of both
 // harnesses and `watch status`.
-const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
+const { STATE_KEY } = require('../../../hooks/test/state-env');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -151,7 +151,7 @@ function installed(home, root, manifestDir, name, version) {
   fs.mkdirSync(scripts, { recursive: true });
   fs.writeFileSync(path.join(scripts, 'pr-to-merge.js'), `const fs = require('fs'), path = require('path');
 fs.appendFileSync(path.join(process.env.HOME, 'ran'), ${JSON.stringify(version)} + ' ' + process.argv.slice(2).join(' ') + '\\n');
-fs.writeFileSync(path.join(process.env[${JSON.stringify(STATE_KEY)}], 'concord', 'pr-to-merge', 'watch.json'), JSON.stringify({ entries: {} }));\n`);
+fs.writeFileSync(path.join(process.env[${JSON.stringify(STATE_KEY)}], 'concord', 'claude', 'pr-to-merge', 'watch.json'), JSON.stringify({ entries: {} }));\n`);
   return path.join(scripts, 'pr-to-merge.js');
 }
 
@@ -190,7 +190,7 @@ function sessionStart(harness, home) {
 for (const harness of ['claude', 'codex']) {
   test(`${harness}: the SessionStart hook shows the user the pending lines and that the watcher is not running; a line stops showing once watch status showed it`, () => {
     const home = tempDir(`ptm-${harness}-`);
-    const base = path.join(home, 'concord');
+    const base = harness === 'claude' ? path.join(home, 'concord', 'claude') : path.join(home, 'concord');
     assert.doesNotMatch(sessionStart(harness, home), /^\{/, 'nothing pending: the hook prints its context as before');
     runtime.addNotice(base, 'pr-to-merge', 'merged acme/app#1 into main (squash) head head1; not passed: 0; unresolved threads: 0');
     const dir = runtime.ownerDir(path.join(base, 'pr-to-merge'));

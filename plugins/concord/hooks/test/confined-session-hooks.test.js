@@ -1,7 +1,7 @@
 'use strict';
 // The state hooks of both plugins harvest nothing and print nothing in a confined agent or headless session: a working
 // directory under pr-to-merge's session-worktree root, a marked round directory, or (Claude Code) a confined mode file.
-const { STATE_KEY, stateEnv } = require('./state-env');
+const { stateEnv } = require('./state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,6 +20,7 @@ const LINES = {
 function setup(harness) {
   const home = tempDir('csh-');
   const config = path.join(home, harness === 'claude' ? '.claude' : '.codex');
+  const seg = harness === 'claude' ? ['claude'] : [];
   const env = { ...process.env, HOME: home, ...(harness === 'claude' ? { CLAUDE_CONFIG_DIR: config, ...stateEnv(config) } : { CODEX_HOME: config }) };
   delete env.EXPLAIN_PR_DIR;
   delete env[harness === 'claude' ? 'CODEX_HOME' : 'CLAUDE_CONFIG_DIR'];
@@ -27,13 +28,13 @@ function setup(harness) {
   fs.mkdirSync(path.dirname(transcript), { recursive: true });
   fs.writeFileSync(transcript, `${JSON.stringify(LINES[harness])}\n`);
   const dirs = {
-    session: path.join(config, 'concord', 'pr-to-merge', 'sessions', '1-abc', 'worktree'),
-    marked: path.join(config, 'concord', 'explain-pr', 'prs', 'o__r__1__round', 'head'),
-    unmarked: path.join(config, 'concord', 'explain-pr', 'prs', 'o__r__2__round', 'head'),
+    session: path.join(config, 'concord', ...seg, 'pr-to-merge', 'sessions', '1-abc', 'worktree'),
+    marked: path.join(config, 'concord', ...seg, 'explain-pr', 'prs', 'o__r__1__round', 'head'),
+    unmarked: path.join(config, 'concord', ...seg, 'explain-pr', 'prs', 'o__r__2__round', 'head'),
     plain: path.join(home, 'project'),
   };
   for (const d of Object.values(dirs)) fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(config, 'concord', 'explain-pr', 'prs', 'o__r__1__round', '.concord-confined-agent'), '');
+  fs.writeFileSync(path.join(config, 'concord', ...seg, 'explain-pr', 'prs', 'o__r__1__round', '.concord-confined-agent'), '');
   // Each hook runs with the session's working directory, as both harnesses run them.
   const hook = (name, cwd, sid = 'sid1') => spawnSync(process.execPath, [path.join(HOOKS[harness], name)], {
     cwd, env, encoding: 'utf8',
@@ -46,15 +47,15 @@ function setup(harness) {
     walk(home);
     return out;
   };
-  return { home, config, dirs, hook, stateFiles, env };
+  return { seg, home, config, dirs, hook, stateFiles, env };
 }
 
 for (const harness of ['claude', 'codex']) {
   test(`${harness}: in a session-worktree or marked round directory the Stop hook harvests nothing and SessionStart prints nothing`, () => {
     const s = setup(harness);
     // A pending watcher line, which SessionStart would otherwise print.
-    fs.mkdirSync(path.join(s.config, 'concord', 'notices'), { recursive: true });
-    fs.writeFileSync(path.join(s.config, 'concord', 'notices', '000000000000001-aaaaaaaaaaaa.json'), JSON.stringify({ skill: 'pr-to-merge', line: 'ready acme/app#1 head abc', at: 'x' }));
+    fs.mkdirSync(path.join(s.config, 'concord', ...s.seg, 'notices'), { recursive: true });
+    fs.writeFileSync(path.join(s.config, 'concord', ...s.seg, 'notices', '000000000000001-aaaaaaaaaaaa.json'), JSON.stringify({ skill: 'pr-to-merge', line: 'ready acme/app#1 head abc', at: 'x' }));
     for (const dir of [s.dirs.session, s.dirs.marked]) {
       const stop = s.hook('session-state-writer.js', dir);
       assert.equal(stop.status, 0);
@@ -77,7 +78,7 @@ for (const harness of ['claude', 'codex']) {
 
 test('claude: a session with a confined mode file (an agent started in a scratch directory) harvests and prints nothing', () => {
   const s = setup('claude');
-  const modes = path.join(s.config, 'concord', 'explain-pr');
+  const modes = path.join(s.config, 'concord', 'claude', 'explain-pr');
   writeMode(modes, 'sid2', { kind: 'agent', dir: s.dirs.unmarked, output: path.join(s.home, 'o.json'), canary: path.join(s.home, 'c'), log: path.join(s.home, 'l') });
   assert.equal(s.hook('session-state-writer.js', s.dirs.plain, 'sid2').stdout, '');
   assert.deepEqual(s.stateFiles(), []);

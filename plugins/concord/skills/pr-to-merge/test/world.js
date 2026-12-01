@@ -251,7 +251,7 @@ function world(repos, extra = {}) {
   fs.writeFileSync(path.join(dir, 'calls.jsonl'), '');
   const calls = () => fs.readFileSync(path.join(dir, 'calls.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const config = path.join(dir, 'config');
-  const base = path.join(config, 'concord');
+  const base = path.join(config, 'concord', 'claude');
   const skillDir = path.join(base, 'pr-to-merge');
   const env = { ...process.env, HOME: path.join(dir, 'home'), CLAUDE_CONFIG_DIR: config, ...stateEnv(config), CODEX_HOME: path.join(dir, 'codex'), PATH: `${path.join(dir, 'bin')}${path.delimiter}${process.env.PATH}`,
     GIT_AUTHOR_NAME: 'octocat', GIT_AUTHOR_EMAIL: 'octocat@example.com', GIT_COMMITTER_NAME: 'octocat', GIT_COMMITTER_EMAIL: 'octocat@example.com' };
@@ -275,7 +275,7 @@ function world(repos, extra = {}) {
     logGit() { fs.writeFileSync(path.join(dir, 'bin', 'git'), LOGGING_GIT(dir), { mode: 0o755 }); },
     gitCalls: () => read('git-calls.jsonl'),
     sessions(harness = 'claude') {
-      const root = path.join(harness === 'claude' ? config : env.CODEX_HOME, 'concord', 'pr-to-merge', 'sessions');
+      const root = path.join(harness === 'claude' ? path.join(config, 'concord', 'claude') : path.join(env.CODEX_HOME, 'concord'), 'pr-to-merge', 'sessions');
       const ids = fs.existsSync(root) ? fs.readdirSync(root).sort() : [];
       const json = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
       return ids.map((id) => ({ ...json(path.join(root, id, 'record.json')), dir: path.join(root, id), status: json(path.join(root, id, 'status.json')) }));
