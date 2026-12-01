@@ -6,7 +6,7 @@ const path = require('node:path');
 const { tempDir } = require('../../hooks/test/temp-dir');
 const { runConfined } = require('../confined-agent');
 
-const GUARD = path.join(__dirname, '..', '..', 'hooks', 'read-only-guard.js');
+const GUARD = path.join(__dirname, '..', 'claude-read-only-guard.js');
 const HOOK_COMMAND = `${JSON.stringify(process.execPath)} ${JSON.stringify(GUARD)}`;
 
 function fake(behavior) {
@@ -75,6 +75,17 @@ test('claude: the argv is exactly the designed one and the child gets only the a
   assert.ok(!fs.existsSync(call.cwd));
   assert.deepEqual(call.env, ['ANTHROPIC_API_KEY', 'CLAUDE_CONFIG_DIR', 'EXPLAIN_PR_DIR', 'HOME', 'LANG', 'PATH']);
   assert.equal(fs.statSync(path.join(round, 'out-reviewer')).mode & 0o777, 0o700);
+});
+
+test('claude from the Codex package: the agent runs under a guard that logs the canary denial', { skip: process.platform === 'win32' }, async () => {
+  const codex = require('../../../concord-codex/runtime/confined-agent');
+  for (const kind of ['agent', 'worktree']) {
+    const { base, round, env, opts, calls } = claudeSetup({});
+    const run = kind === 'agent' ? opts : { harness: 'claude', kind, worktree: round, session: path.join(round, 'head'), outputName: 'result.json', prompt: 'Fix.', env, bin: opts.bin };
+    assert.deepEqual(await codex.runConfined(run), { status: 'ok', output: '{"ok":true}' }, kind);
+    assert.equal(calls().length, 1);
+    assert.deepEqual(modeFiles(base), []);
+  }
 });
 
 test('claude writable worktree: tools include Edit, the working directory is the worktree', { skip: process.platform === 'win32' }, async () => {
