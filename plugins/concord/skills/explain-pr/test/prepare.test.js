@@ -1,4 +1,5 @@
 'use strict';
+const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -60,7 +61,7 @@ function fixture() {
 // The environment of a test run: the fake gh first on PATH, and no harness variables from the process running the tests.
 function env(w, extra) {
   const e = { ...process.env, PATH: `${w.bin}${path.delimiter}${process.env.PATH}` };
-  for (const k of ['GH_HOST', 'CLAUDE_CODE_SESSION_ID', 'EXPLAIN_PR_DIR', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'CODEX_THREAD_ID', 'CODEX_SESSION_ID']) delete e[k];
+  for (const k of ['GH_HOST', 'CLAUDE_CODE_SESSION_ID', 'EXPLAIN_PR_DIR', 'CLAUDE_CONFIG_DIR', 'XDG_STATE_HOME', 'LOCALAPPDATA', 'CODEX_HOME', 'CODEX_THREAD_ID', 'CODEX_SESSION_ID']) delete e[k];
   // An empty Codex home, so start never reads the config.toml of the user running the tests.
   return { ...e, CODEX_HOME: emptyCodexHome, ...extra };
 }
@@ -291,7 +292,7 @@ test('the launch command quotes an embedded single quote for sh', () => {
 test('prepare, allow and start use the data directory of the harness they run under', () => {
   const { repo, w } = fixture();
   const base = tempDir('xpr-harness-');
-  const vars = { CLAUDE_CONFIG_DIR: path.join(base, 'claude'), CODEX_HOME: path.join(base, 'codex') };
+  const vars = { [STATE_KEY]: path.join(base, 'claude'), CODEX_HOME: path.join(base, 'codex') };
   for (const [harness, extra] of [['claude', { ...vars, CLAUDE_CODE_SESSION_ID: 's9' }], ['codex', vars]]) {
     const expected = dataDir('explain-pr', harness, extra);
     const p = run(w, ['prepare', 'acme/app', '7', '--checkout', repo.checkout], extra);
@@ -301,7 +302,7 @@ test('prepare, allow and start use the data directory of the harness they run un
     assert.ok(fs.existsSync(path.join(expected, 'allowed-tools.json')));
     assert.equal(run(w, ['start', p.json.dir], extra).status, 0);
   }
-  assert.ok(fs.existsSync(path.join(vars.CLAUDE_CONFIG_DIR, 'concord', 'explain-pr', 'modes', 's9')));
+  assert.ok(fs.existsSync(path.join(vars[STATE_KEY], 'concord', 'explain-pr', 'modes', 's9')));
   assert.ok(!fs.existsSync(path.join(vars.CODEX_HOME, 'concord', 'explain-pr', 'modes')));
 });
 

@@ -1,6 +1,7 @@
 'use strict';
 // The state hooks of both plugins harvest nothing and print nothing in a confined agent or headless session: a working
 // directory under pr-to-merge's session-worktree root, a marked round directory, or (Claude Code) a confined mode file.
+const { STATE_KEY, stateEnv } = require('./state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,7 +20,7 @@ const LINES = {
 function setup(harness) {
   const home = tempDir('csh-');
   const config = path.join(home, harness === 'claude' ? '.claude' : '.codex');
-  const env = { ...process.env, HOME: home, [harness === 'claude' ? 'CLAUDE_CONFIG_DIR' : 'CODEX_HOME']: config };
+  const env = { ...process.env, HOME: home, ...(harness === 'claude' ? { CLAUDE_CONFIG_DIR: config, ...stateEnv(config) } : { CODEX_HOME: config }) };
   delete env.EXPLAIN_PR_DIR;
   delete env[harness === 'claude' ? 'CODEX_HOME' : 'CLAUDE_CONFIG_DIR'];
   const transcript = path.join(home, 'project', 'sess.jsonl');

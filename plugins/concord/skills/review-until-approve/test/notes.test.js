@@ -2,6 +2,7 @@
 // The user's notes: the store the user chooses (a secret gist or a private repository of the account), the keyed hash
 // in the state marker, rounds that wait while the notes are only cached, and the verifier's weighing, against the
 // fake GitHub of world.js. Numbers in test names are the acceptance criteria of the notes ticket.
+const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -77,16 +78,16 @@ test('2: the gist is secret with the fixed description; an empty cache finds it;
   // Another machine: an empty state directory with no store configured, and a state review that shows the hash.
   w.update((v) => { v.reviews.push(stateReview(w, { notes: hmac(stored) })); });
   const other = tempDir('rua-other-');
-  const st = run(w, ['state', 'o/r', '5'], { env: { CLAUDE_CONFIG_DIR: other } });
+  const st = run(w, ['state', 'o/r', '5'], { env: stateEnv(other) });
   assert.deepEqual(st.out[0].pending, [], 'the notes found are the ones the state shows');
   assert.ok(!st.out.some((l) => l.event === 'question'));
   // A second, newer gist for the same pull request: it is used, and the older one is reported.
   const newer = { key: 'b'.repeat(64), text: 'Newer notes.' };
   w.update((v) => { v.gists.push({ ...g, id: 'gnewer', created_at: new Date(Date.now() + 3600e3).toISOString(), files: { 'notes.md': { content: `<!-- concord review notes key: ${newer.key} -->\n${newer.text}` } } }); });
-  const dup = run(w, ['state', 'o/r', '5'], { env: { CLAUDE_CONFIG_DIR: other } });
+  const dup = run(w, ['state', 'o/r', '5'], { env: stateEnv(other) });
   assert.deepEqual(dup.out[0].pending, ['notes'], 'the newest gist holds other notes');
   assert.ok(dup.out.some((l) => l.event === 'notes' && l.duplicates === 1));
-  const looked = run(w, ['notes', 'o/r', '5', '--store', 'gist'], { env: { CLAUDE_CONFIG_DIR: other } });
+  const looked = run(w, ['notes', 'o/r', '5', '--store', 'gist'], { env: stateEnv(other) });
   assert.deepEqual(looked.out, [{ event: 'notes', saved: false, empty: false, duplicates: 1 }]);
   // Without the gist scope, saving is refused and the notes stay cached only.
   const n = world({ noGistScope: true });

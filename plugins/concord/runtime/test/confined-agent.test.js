@@ -1,4 +1,5 @@
 'use strict';
+const { STATE_KEY, stateEnv } = require('../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -34,7 +35,7 @@ function claudeSetup(behavior) {
   const base = fs.realpathSync(tempDir('ca-claude-'));
   const round = path.join(base, 'concord', 'explain-pr', 'prs', 'o__r__1__abc');
   fs.mkdirSync(path.join(round, 'head'), { recursive: true });
-  const env = parentEnv({ CLAUDE_CONFIG_DIR: base, ANTHROPIC_API_KEY: 'sk-test' });
+  const env = parentEnv({ CLAUDE_CONFIG_DIR: base, ...stateEnv(base), ANTHROPIC_API_KEY: 'sk-test' });
   const f = fake(behavior);
   const opts = { harness: 'claude', kind: 'agent', dir: round, outputDir: path.join(round, 'out-reviewer'), outputName: 'result.json', prompt: 'Review.', model: 'opus', effort: 'high', env, bin: f.bin };
   return { base, round, env, opts, ...f };
@@ -83,7 +84,7 @@ test('claude writable worktree: tools include Edit, the working directory is the
   const session = path.join(base, 's');
   for (const d of [worktree, session]) fs.mkdirSync(d);
   const f = fake({});
-  const r = await runConfined({ harness: 'claude', kind: 'worktree', worktree, session, outputName: 'result.json', prompt: 'Fix.', env: parentEnv({ CLAUDE_CONFIG_DIR: base }), bin: f.bin });
+  const r = await runConfined({ harness: 'claude', kind: 'worktree', worktree, session, outputName: 'result.json', prompt: 'Fix.', env: parentEnv({ CLAUDE_CONFIG_DIR: base, ...stateEnv(base) }), bin: f.bin });
   assert.deepEqual(r, { status: 'ok', output: '{"ok":true}' });
   const [call] = f.calls();
   assert.equal(call.args[call.args.indexOf('--tools') + 1], 'Read,Grep,Glob,Edit,Write');

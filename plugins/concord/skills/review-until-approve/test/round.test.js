@@ -1,5 +1,6 @@
 'use strict';
 // review-until-approve.js against a fake GitHub and fake confined agents: rounds, publishing, decisions, and failures.
+const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -209,7 +210,7 @@ test('a stopped round stops its agent, removes its round directory, and frees it
   const w = world();
   w.agents({ reviewer: [proposal], verifier: [{ findings: [], verdicts: [] }], sleep: 60000 });
   const { spawn } = require('node:child_process');
-  const env = { PATH: `${w.bin}${path.delimiter}${process.env.PATH}`, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp', CLAUDE_CONFIG_DIR: w.config, GH_TOKEN: TOKEN,
+  const env = { PATH: `${w.bin}${path.delimiter}${process.env.PATH}`, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp', CLAUDE_CONFIG_DIR: w.config, ...stateEnv(w.config), GH_TOKEN: TOKEN,
     GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: `url.file://${path.join(w.dir, 'remote')}/.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/', GIT_CONFIG_KEY_1: 'protocol.file.allow', GIT_CONFIG_VALUE_1: 'always' };
   const child = spawn(process.execPath, [require('./world').SCRIPT, 'round', 'o/r', '5', '--harness', 'claude'], { env, stdio: 'ignore' });
   const marker = path.join(w.bin, 'sleeping');

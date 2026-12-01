@@ -2,6 +2,7 @@
 // The watch list, the detached watcher and its check, the notice list, and what the user sees, against the fake
 // GitHub and fake agents of world.js. HOME is an empty directory, so the locator finds no installed copy and the
 // watcher runs this checkout's script.
+const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -310,7 +311,7 @@ test('criterion 8: watch status and the session-start channel report a stopped w
   entry(w);
   const status = w.sh(['watch', 'status', '--harness', 'claude']);
   assert.deepEqual(status.out.slice(0, 2), [{ event: 'watcher', running: false }, { event: 'watching', pr: 'o/r#5' }]);
-  const env = { CLAUDE_CONFIG_DIR: w.config };
+  const env = stateEnv(w.config);
   assert.match(runtime.sessionStartOutput('', 'claude', env), /review-until-approve: the watcher is not running; invoke review-until-approve to start it again/);
   const add = w.sh(['watch', 'add', 'o/r', '5', '--harness', 'claude']);
   assert.deepEqual(add.out.at(-1), { event: 'watcher', running: false, started: true });

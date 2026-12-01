@@ -1,4 +1,5 @@
 'use strict';
+const { STATE_KEY, stateEnv } = require('./state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -63,7 +64,7 @@ test('a session elsewhere is allowed everything: no output', () => {
 
 test('the data directory comes from CODEX_HOME even when a Claude Code session id is set', () => {
   const { home, dir, inside } = setup();
-  const env = { CODEX_HOME: home, CLAUDE_CODE_SESSION_ID: 's', CLAUDE_CONFIG_DIR: tempDir('crog-claude-'), EXPLAIN_PR_DIR: '' };
+  const env = { CODEX_HOME: home, CLAUDE_CODE_SESSION_ID: 's', ...stateEnv(tempDir('crog-claude-')), EXPLAIN_PR_DIR: '' };
   assert.deepEqual(JSON.parse(run(env, JSON.stringify(fixture('apply_patch', inside))).stdout), deny(dir));
 });
 

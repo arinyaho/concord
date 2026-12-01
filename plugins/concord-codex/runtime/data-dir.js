@@ -3,11 +3,18 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-// Concord's per-user state directory of a harness: <CLAUDE_CONFIG_DIR or ~/.claude>/concord under Claude Code, and
-// <CODEX_HOME or ~/.codex>/concord under Codex. The harness is always passed: a hook's environment need not carry the
-// session id, and a watcher and its check run outside any harness.
+// Concord's per-user state directory of a harness. Under Claude Code it is <XDG_STATE_HOME or ~/.local/state>/concord
+// (<LOCALAPPDATA>/concord on Windows), outside Claude Code's configuration directory, where Claude Code refuses a
+// confined agent's write even when the hook allows it. Under Codex it is <CODEX_HOME or ~/.codex>/concord. The harness
+// is always passed: a hook's environment need not carry the session id, and a watcher and its check run outside any
+// harness.
+function stateHome(env) {
+  if (process.platform === 'win32') return env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+  return env.XDG_STATE_HOME || path.join(os.homedir(), '.local', 'state');
+}
+
 function baseDir(harness, env = process.env) {
-  if (harness === 'claude') return path.join(env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'concord');
+  if (harness === 'claude') return path.join(stateHome(env), 'concord');
   if (harness === 'codex') return path.join(env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'concord');
   throw new Error(`unknown harness ${harness}`);
 }
