@@ -3,11 +3,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-// Concord's per-user state directory of a harness. Under Claude Code it is <XDG_STATE_HOME or ~/.local/state>/concord/claude
-// (<LOCALAPPDATA>/concord/claude on Windows), outside Claude Code's configuration directory, where Claude Code refuses a
-// confined agent's write even when the hook allows it. Under Codex it is <CODEX_HOME or ~/.codex>/concord. The harness
-// is always passed: a hook's environment need not carry the session id, and a watcher and its check run outside any
-// harness.
+// Concord's per-user state directory of a harness. Under Claude Code it is
+// <XDG_STATE_HOME or ~/.local/state>/concord/claude (<LOCALAPPDATA>/concord/claude on Windows), outside Claude Code's
+// configuration directory, where Claude Code refuses a confined agent's write even when the hook allows it. Under Codex
+// it is <CODEX_HOME or ~/.codex>/concord. The harness is always passed: a hook's environment need not carry the
+// session id, and a watcher and its check run outside any harness.
 function stateHome(env) {
   if (process.platform === 'win32') return env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
   // A relative value is ignored, as the XDG Base Directory specification requires.
