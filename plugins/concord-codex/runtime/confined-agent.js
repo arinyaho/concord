@@ -42,7 +42,7 @@ const within = (p, dir) => p === dir || p.startsWith(dir + path.sep);
 
 // Claude Code: the read-only hook is the only setting; whatever it does not allow is refused, never prompted.
 function claudeArgs({ kind, sessionId, model, effort, prompt }) {
-  const guard = path.join(__dirname, '..', 'hooks', 'read-only-guard.js');
+  const guard = path.join(__dirname, 'claude-read-only-guard.js');
   const settings = { hooks: { PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: `${JSON.stringify(process.execPath)} ${JSON.stringify(guard)}` }] }] } };
   return ['-p', '--session-id', sessionId, '--setting-sources', '', '--settings', JSON.stringify(settings),
     '--permission-mode', 'dontAsk', '--permission-prompts', 'none',

@@ -125,4 +125,4 @@ Intent compares the pull request with its ticket, and Decisions cites tickets, w
 ## Relation to other skills
 
 - `review-until-approve` judges and approves. A reader can run `explain-pr` first, form their own view, and give that view to `review-until-approve` as notes, which its design describes.
-- The read-only hook is a general module of the plugin's hooks: given a session's mode file, it allows reading inside one directory and denies the rest. `review-until-approve` confines its reviewer and verifier with it, and prepares each round in the same directory of prepared pull requests, so under Codex the same hook treats its agents as reading sessions.
+- The read-only hook is a general module (under Claude Code, `runtime/claude-read-only-guard.js`, which both packages carry): given a session's mode file, it allows reading inside one directory and denies the rest. `review-until-approve` confines its reviewer and verifier with it, and prepares each round in the same directory of prepared pull requests, so under Codex the same hook treats its agents as reading sessions.

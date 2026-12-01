@@ -14,6 +14,8 @@ The command is a single `node -e` line with no `"`, `$`, or backtick inside it, 
 
 The locator writes nothing; its state is the set of installed copies.
 
+The winning copy runs for the harness the watcher serves, whichever package it came from. Everything a copy hands a harness CLI therefore comes from a path both packages carry: the Claude read-only hook a confined `claude -p` agent runs under is `runtime/claude-read-only-guard.js`, not the package's own `hooks/read-only-guard.js`, which in the Codex package is the Codex guard.
+
 ## Why
 
 **The newest installed version, not the harness's own.** Both packages carry the same skill, and a state file written by one is read by the other. Selecting by harness would let an older copy in one cache act on state a newer copy wrote.
