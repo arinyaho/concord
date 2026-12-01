@@ -13,8 +13,7 @@ const { spawnSync } = require('node:child_process');
 const { dataDir, ensureDataDir } = require('../../../runtime/data-dir');
 const { configuredServers, BARE, UNPARSED } = require('../../../runtime/codex-servers');
 
-// The Claude plugin keeps the shared module in core/, the Codex bundle in engine/.
-const core = require(['core', 'engine'].map((d) => path.join(__dirname, '..', '..', '..', d, 'read-only.js')).find((p) => fs.existsSync(p)));
+const core = require('../../../runtime/read-only');
 
 // A Codex session started from Claude Code's shell inherits CLAUDE_CODE_SESSION_ID; Codex's own marker wins.
 const harness = process.env.CLAUDE_CODE_SESSION_ID && !process.env.CODEX_THREAD_ID ? 'claude' : 'codex';

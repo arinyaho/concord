@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 const { tempDir } = require('./temp-dir');
 const { DENY_REASON } = require('../../core/read-only');
 
-const HOOK = path.join(__dirname, '..', 'read-only-guard.js');
+const HOOK = path.join(__dirname, '..', '..', 'runtime', 'claude-read-only-guard.js');
 
 function setup() {
   const dir = tempDir('rog-');
@@ -94,7 +94,7 @@ test('hooks.json registers the guard on every PreToolUse', () => {
   const hooks = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hooks.json'), 'utf8')).hooks;
   const entry = hooks.PreToolUse.find((e) => e.matcher === '*');
   assert.ok(entry);
-  assert.equal(entry.hooks[0].command, 'node "${CLAUDE_PLUGIN_ROOT}/hooks/read-only-guard.js"');
+  assert.equal(entry.hooks[0].command, 'node "${CLAUDE_PLUGIN_ROOT}/runtime/claude-read-only-guard.js"');
 });
 
 test('a name in allowed-tools.json that is not an MCP tool is not allowed', () => {

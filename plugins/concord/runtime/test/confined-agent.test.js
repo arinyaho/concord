@@ -77,8 +77,6 @@ test('claude: the argv is exactly the designed one and the child gets only the a
   assert.equal(fs.statSync(path.join(round, 'out-reviewer')).mode & 0o777, 0o700);
 });
 
-// The watcher runs the newest installed copy whichever harness it serves (docs/design/state-cli-locator.md), so a
-// Claude agent can be started by the Codex package; it must still run under the Claude guard.
 test('claude from the Codex package: the agent runs under a guard that logs the canary denial', { skip: process.platform === 'win32' }, async () => {
   const codex = require('../../../concord-codex/runtime/confined-agent');
   for (const kind of ['agent', 'worktree']) {

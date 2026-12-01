@@ -14,7 +14,7 @@ The command is a single `node -e` line with no `"`, `$`, or backtick inside it, 
 
 The locator writes nothing; its state is the set of installed copies.
 
-The winning copy runs for the harness the session or watcher runs in, whichever package it came from. Everything a copy hands a harness CLI therefore comes from a path both packages carry: the Claude read-only hook a confined `claude -p` agent runs under is `runtime/claude-read-only-guard.js`, not the package's own `hooks/read-only-guard.js`, which in the Codex package is the Codex guard.
+The winning copy runs for the harness the session or watcher runs in, whichever package it came from. Everything a copy hands a harness CLI therefore comes from a path both packages carry: the Claude read-only hook a confined `claude -p` agent runs under is `runtime/claude-read-only-guard.js`, never a file under the package's `hooks/`, which in the Codex package holds the Codex guard.
 
 ## Why
 

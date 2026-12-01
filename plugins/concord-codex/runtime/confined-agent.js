@@ -14,8 +14,7 @@ const { dataDir, ensureDataDir, sessionRoot } = require('./data-dir');
 const { configuredServers, BARE } = require('./codex-servers');
 const { isWindows, crossPlatformOpts, crossPlatformArgs, crossPlatformCommand, needsDoubleEscape } = require('./spawn-cross-platform');
 
-// The core module sits in core/ in the Claude plugin and in engine/ in the Codex package.
-const readOnly = require(['core', 'engine'].map((d) => path.join(__dirname, '..', d, 'read-only.js')).find((p) => fs.existsSync(p)));
+const readOnly = require('./read-only');
 
 const TIMEOUT_MS = 30 * 60 * 1000;
 const MAX_BYTES = 1024 * 1024;

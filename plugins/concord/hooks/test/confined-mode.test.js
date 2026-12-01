@@ -7,7 +7,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { tempDir } = require('./temp-dir');
 
-const HOOK = path.join(__dirname, '..', 'read-only-guard.js');
+const HOOK = path.join(__dirname, '..', '..', 'runtime', 'claude-read-only-guard.js');
 
 function run(data, sid, tool_name, tool_input = {}) {
   const r = spawnSync('node', [HOOK], { input: JSON.stringify({ session_id: sid, tool_name, tool_input }), encoding: 'utf8', env: { ...process.env, EXPLAIN_PR_DIR: data } });
