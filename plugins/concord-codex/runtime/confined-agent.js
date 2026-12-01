@@ -22,7 +22,7 @@ const GRACE_MS = 5000;
 const PREFLIGHT_MS = 60 * 1000;
 
 // The variables a child keeps; every other one, the GitHub token included, is dropped.
-const ENV_COMMON = ['PATH', 'HOME', 'USER', 'LOGNAME', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ',
+const ENV_COMMON = ['PATH', 'HOME', 'USER', 'LOGNAME', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'XDG_STATE_HOME',
   'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS',
   'SystemRoot', 'windir', 'ComSpec', 'PATHEXT', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP'];
 const ENV_HARNESS = {

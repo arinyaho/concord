@@ -3,6 +3,7 @@
 // `gh` on PATH that serves one pull request from world.json (and changes it as GitHub would on a review, a reply, a
 // comment, or a label), and a fake `claude` whose reviewer and verifier outputs come from agents.json. Every gh call is
 // recorded in calls.jsonl and every agent start in agents.jsonl. Nothing touches the network.
+const { stateEnv } = require('../../../hooks/test/state-env');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
@@ -251,7 +252,7 @@ function world({ base = { 'a.js': 'one\ntwo\nthree\n' }, files = { 'a.js': 'one\
     // The environment every script run gets; `extra` is added last.
     env: (extra = {}) => ({
       PATH: `${bin}${path.delimiter}${process.env.PATH}`, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp',
-      CLAUDE_CONFIG_DIR: config, CODEX_HOME: path.join(dir, 'codex-home'), GH_TOKEN: TOKEN,
+      CLAUDE_CONFIG_DIR: config, ...stateEnv(config), CODEX_HOME: path.join(dir, 'codex-home'), GH_TOKEN: TOKEN,
       GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: `url.file://${path.join(dir, 'remote')}/.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/',
       GIT_CONFIG_KEY_1: 'protocol.file.allow', GIT_CONFIG_VALUE_1: 'always', ...extra,
     }),
