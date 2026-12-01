@@ -3,7 +3,7 @@
 // `gh` on PATH that serves one pull request from world.json (and changes it as GitHub would on a review, a reply, a
 // comment, or a label), and a fake `claude` whose reviewer and verifier outputs come from agents.json. Every gh call is
 // recorded in calls.jsonl and every agent start in agents.jsonl. Nothing touches the network.
-const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
+const { stateEnv } = require('../../../hooks/test/state-env');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');

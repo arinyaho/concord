@@ -4,7 +4,7 @@
 // `endCursor` variable names, so a call that forgets to page sees only the first page. Merges, approvals, and review
 // requests change the world as GitHub would. Fake `osascript` and `notify-send` record system notifications in
 // notifications.jsonl. Nothing touches the network.
-const { STATE_KEY, stateEnv } = require('../../../hooks/test/state-env');
+const { stateEnv } = require('../../../hooks/test/state-env');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
