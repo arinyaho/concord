@@ -20,7 +20,7 @@ const PROPOSAL_SKILL_FILES = [
   'references/visual-authoring.md',
   'references/delivery.md',
 ];
-const SHARED_WORKFLOW_SKILLS = ['review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'find-anti', 'make-anti-ci'];
+const SHARED_WORKFLOW_SKILLS = ['review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'find-anti'];
 
 function read(file) {
   return fs.readFileSync(file, 'utf8');
