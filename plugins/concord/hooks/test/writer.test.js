@@ -5,6 +5,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { tempDir } = require('./temp-dir');
+const { stateEnv } = require('./state-env');
+
+// The hooks print the user's pending watcher notices at session start; every hook these tests run reads an empty state home instead.
+Object.assign(process.env, stateEnv(tempDir('state-')));
 
 const WRITER = path.join(__dirname, '..', 'session-state-writer.js');
 
