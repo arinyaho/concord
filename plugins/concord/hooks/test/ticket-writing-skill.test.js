@@ -90,6 +90,7 @@ test('ticket-to-pr applies the shared check rules to a check ticket', () => {
   const link = stage2.match(/^A check ticket, as \[the check rules\]\((\.\.\/make-anti-ci\/references\/check-red-green\.md)\) define it, follows them instead in stages 2, 6, and 8\.$/m)?.[1];
   assert.ok(link, 'stage 2 must send a check ticket to the shared check rules');
   assert.ok(stage2.indexOf(link) < stage2.indexOf('- **Reproduce the harm'), 'the check-ticket rule must precede the harm bullets it replaces');
+  assert.match(skill, /^\| # \| Stage \| Exit condition \(a check ticket: see stage 2\) \|$/m);
   assert.ok(fs.existsSync(path.join(path.dirname(CLAUDE_TICKET_TO_PR), link)), link);
 });
 

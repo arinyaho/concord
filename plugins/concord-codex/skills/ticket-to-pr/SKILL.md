@@ -21,7 +21,7 @@ The unit is one coherent ticket outcome; keep its changes together. Split it onl
 
 ## The stages
 
-| # | Stage | Exit condition |
+| # | Stage | Exit condition (a check ticket: see stage 2) |
 |---|---|---|
 | 0 | Branch | A dedicated branch (in a worktree when the rules file says so) is cut from the branch the pull request will target: the base, or for a stacked unit its prerequisite's branch |
 | 1 | Ticket | Every acceptance criterion names something an observer or a command can decide. The ticket has a review record. The ticket is in progress in the tracker |
