@@ -20,7 +20,7 @@ const PROPOSAL_SKILL_FILES = [
   'references/visual-authoring.md',
   'references/delivery.md',
 ];
-const SHARED_WORKFLOW_SKILLS = ['review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'find-anti'];
+const SHARED_WORKFLOW_SKILLS = ['review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'find-anti', 'make-anti-ci'];
 
 function read(file) {
   return fs.readFileSync(file, 'utf8');
@@ -82,6 +82,18 @@ test('ticket-to-pr defines the table and tests required for stateful changes', (
     /fails before the change and passes after it/,
     /found missing later, including in review, is added to the table, in the same place and the same pull request/,
   ]) assert.match(section, pattern);
+});
+
+test('ticket-to-pr applies the shared check rules to a check ticket', () => {
+  const skill = read(CLAUDE_TICKET_TO_PR);
+  const section = skill.split('## Check tickets\n')[1]?.split('\n## ')[0] ?? '';
+  assert.ok(section, 'missing "Check tickets" section');
+  const link = section.match(/\]\((\.\.\/make-anti-ci\/references\/check-red-green\.md)\)/)?.[1];
+  assert.ok(link, 'Check tickets must link the shared check rules');
+  assert.ok(fs.existsSync(path.join(path.dirname(CLAUDE_TICKET_TO_PR), link)), link);
+  assert.match(section, /stages 2, 6, and 8/);
+  assert.match(section, /rejecting the violation rather than reproducing the harm/);
+  assert.match(skill, /A check ticket has its own red; see "Check tickets"\./);
 });
 
 test('ticket-to-pr requires a red that reproduces the harm before the design', () => {

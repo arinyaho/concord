@@ -53,6 +53,8 @@ A change justified by "X is broken" is a claim. The red run makes it a fact, so 
 
 If the red needs an image built or an environment stood up, build it. If the harm does not reproduce against the unchanged code, the ticket's premise is unproven: write the evidence on the ticket and put the premise to the user as a product decision.
 
+A check ticket has its own red; see "Check tickets".
+
 ### Stage 3: the design document
 
 - **Your prompt names a design document** (a unit of an initiative): read it at the path given. Do not write another and do not edit it. Record the decisions you make within it on the ticket and in the pull request body, link the design's pull request in the body, and skip stage 4. A decision that would change the design is a product decision: end with a `question` report.
@@ -110,6 +112,10 @@ A stateful change carries a table, and any other change its one line, in the uni
 - Combinations an invariant rules out go in one line under the table that names the invariant.
 
 Stage 6 fills the evidence column. An introduced or changed row has a test that fails before the change and passes after it, and that asserts the whole outcome. When no test can exercise a row, such as a crash between two durable writes, record the reason and an executable stand-in held to the same bar. An unchanged row cites an existing test or says "untested, because". A state or event found missing later, including in review, is added to the table, in the same place and the same pull request, with its evidence.
+
+## Check tickets
+
+A ticket whose outcome is a check that enforces an invariant (a lint rule, a test, or a CI job) follows [Red and green for a check](../make-anti-ci/references/check-red-green.md) in stages 2, 6, and 8. The finding the ticket cites is the evidence of harm, so the red shows the check rejecting the violation rather than reproducing the harm, and the green includes fixing every violation on the base and evidence that CI runs the check.
 
 ## Design work and applying a decision
 

@@ -24,12 +24,13 @@ test('a finding needs evidence, and a recurring pattern needs two independent in
 test('a checkable finding is handed off as ticket acceptance criteria, and the skill stays read-only', () => {
   assert.match(body, /^Review read-only\./m);
   const handoff = body.split('## Hand off a check\n')[1] ?? '';
+  assert.match(handoff, /`make-anti-ci` can add it without a ticket/);
   assert.match(handoff, /`ticket-writing`/);
   assert.match(handoff, /`ticket-to-pr`/);
   assert.match(handoff, /rejects/);
   assert.match(handoff, /accepts/);
   assert.match(handoff, /existing CI entry point/);
-  assert.match(handoff, /every current violation/i);
+  assert.match(handoff, /Every current violation/);
   assert.match(handoff, /human judgment/);
 });
 

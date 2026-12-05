@@ -27,11 +27,11 @@ State the scope and evidence examined. For each finding, give its location, the 
 
 ## Hand off a check
 
-A confirmed finding becomes a check when repository evidence separates the inputs it must reject from those it must accept. For each such finding, write in the report the acceptance criteria of a ticket that `ticket-writing` can file and `ticket-to-pr` can implement:
+A confirmed finding becomes a check when repository evidence separates the inputs it must reject from those it must accept. For each such finding, write in the report what the check needs, so that `make-anti-ci` can add it without a ticket, or `ticket-writing` can file a ticket for `ticket-to-pr` to implement:
 
 - The invariant, stated so a program can decide it.
-- A violating case the check rejects (the offending revision, or a fixture when only a fixture can exercise it) and a valid case it accepts, including an allowed exception when one exists. Deployment identities in fixtures are synthetic values.
-- The existing CI entry point that runs the check (a lint rule, test harness, or checks job already in the repository), and the evidence that CI discovers it.
-- Every current violation in the repository. The change that adds the check fixes them, so the default branch stays green.
+- A violating case the check rejects and a valid case it accepts, including each allowed exception the evidence names.
+- The existing CI entry point that would run the check.
+- Every current violation in the repository.
 
 Leave findings that need human judgment, such as the intent of an experiment or the justification for a recurring cost, as findings in the report.
