@@ -1,6 +1,6 @@
 # Red and green for a check
 
-A check enforces an invariant: a lint rule, a test, or a CI job that rejects a revision violating it. These rules apply to work whose deliverable is a check and which cites evidence that violating the invariant caused harm or breaks a project rule, such as a `find-anti` finding. That evidence establishes the harm, so the red and the green show what the check decides, not the harm again. Work without that evidence is an ordinary change, and its red reproduces the harm. `make-anti-ci` and `ticket-to-pr` both apply these rules.
+A check enforces an invariant: a lint rule, a test, or a CI job that rejects a revision violating it. These rules apply to work whose deliverable is a check and which cites evidence, verified at the target revision, that violating the invariant causes harm or breaks a project rule, such as a `find-anti` finding. That evidence establishes the harm, so the red and the green show what the check decides, not the harm again. Work without that evidence is an ordinary change, and its red reproduces the harm. `make-anti-ci` and `ticket-to-pr` both apply these rules.
 
 | Phase | Exit condition |
 |---|---|
