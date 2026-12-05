@@ -20,6 +20,7 @@ const PROPOSAL_SKILL_FILES = [
   'references/visual-authoring.md',
   'references/delivery.md',
 ];
+const SHARED_WORKFLOW_SKILLS = ['check-conformance', 'check-cross-repo-compatibility', 'track-gaps', 'resolve-gap', 'review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'cicd-efficiency', 'find-anti', 'make-anti-ci'];
 
 function read(file) {
   return fs.readFileSync(file, 'utf8');
@@ -81,6 +82,16 @@ test('ticket-to-pr defines the table and tests required for stateful changes', (
     /fails before the change and passes after it/,
     /found missing later, including in review, is added to the table, in the same place and the same pull request/,
   ]) assert.match(section, pattern);
+});
+
+test('ticket-to-pr applies the shared check rules to a check ticket', () => {
+  const skill = read(CLAUDE_TICKET_TO_PR);
+  const stage2 = skill.split('### Stage 2: discriminating red\n')[1]?.split('\n### ')[0] ?? '';
+  const link = stage2.match(/^A check ticket, as \[the check rules\]\((\.\.\/make-anti-ci\/references\/check-red-green\.md)\) define it, follows them instead in stages 2, 6, and 8\.$/m)?.[1];
+  assert.ok(link, 'stage 2 must send a check ticket to the shared check rules');
+  assert.ok(stage2.indexOf(link) < stage2.indexOf('- **Reproduce the harm'), 'the check-ticket rule must precede the harm bullets it replaces');
+  assert.match(skill, /^\| # \| Stage \| Exit condition \(a check ticket: see stage 2\) \|$/m);
+  assert.ok(fs.existsSync(path.join(path.dirname(CLAUDE_TICKET_TO_PR), link)), link);
 });
 
 test('ticket-to-pr requires a red that reproduces the harm before the design', () => {
@@ -208,7 +219,7 @@ pluginInstallE2ETest('plugin-install e2e: clean Claude and Codex installs discov
   assert.equal(codex, claude);
   assert.equal(codexTicketToPr, claudeTicketToPr);
   assert.equal(codexInitiativeToPrs, claudeInitiativeToPrs);
-  for (const skill of ['check-conformance', 'check-cross-repo-compatibility', 'track-gaps', 'resolve-gap', 'review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'cicd-efficiency']) {
+  for (const skill of SHARED_WORKFLOW_SKILLS) {
     assert.equal(
       read(path.join(codexInstall.installedPath, 'skills', skill, 'SKILL.md')),
       read(path.join(claudeInstall.installPath, 'skills', skill, 'SKILL.md')),
@@ -223,12 +234,12 @@ pluginInstallE2ETest('plugin-install e2e: clean Claude and Codex installs discov
   assert.equal(codexProposal, claudeProposal);
   assert.ok(claudeSkills?.includes('concord:ticket-to-pr'));
   assert.ok(claudeSkills?.includes('concord:initiative-to-prs'));
-  for (const skill of ['check-conformance', 'check-cross-repo-compatibility', 'track-gaps', 'resolve-gap', 'review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'cicd-efficiency']) assert.ok(claudeSkills?.includes(`concord:${skill}`), skill);
+  for (const skill of SHARED_WORKFLOW_SKILLS) assert.ok(claudeSkills?.includes(`concord:${skill}`), skill);
   assert.ok(!claudeSkills?.includes('concord:review-until-lgtm'));
   assert.ok(claudeSkills?.includes('concord:proposal-package-authoring'));
   assert.match(codexSkills, /(?:^|\n)- concord:ticket-to-pr: /);
   assert.match(codexSkills, /(?:^|\n)- concord:initiative-to-prs: /);
-  for (const skill of ['check-conformance', 'check-cross-repo-compatibility', 'track-gaps', 'resolve-gap', 'review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'cicd-efficiency']) assert.match(codexSkills, new RegExp(`(?:^|\\n)- concord:${skill}: `), skill);
+  for (const skill of SHARED_WORKFLOW_SKILLS) assert.match(codexSkills, new RegExp(`(?:^|\\n)- concord:${skill}: `), skill);
   assert.doesNotMatch(codexSkills, /concord:review-until-(lgtm|green)|concord:project-manager/);
   assert.match(codexSkills, /(?:^|\n)- concord:proposal-package-authoring: /);
   assert.match(claude, /^---\nname: ticket-writing\ndescription: Use when /);

@@ -21,7 +21,7 @@ The unit is one coherent ticket outcome; keep its changes together. Split it onl
 
 ## The stages
 
-| # | Stage | Exit condition |
+| # | Stage | Exit condition (a check ticket: see stage 2) |
 |---|---|---|
 | 0 | Branch | A dedicated branch (in a worktree when the rules file says so) is cut from the branch the pull request will target: the base, or for a stacked unit its prerequisite's branch |
 | 1 | Ticket | Every acceptance criterion names something an observer or a command can decide. The ticket has a review record. The ticket is in progress in the tracker |
@@ -47,6 +47,8 @@ If review is skipped and there is an approved design or governing parent, reuse 
 ### Stage 2: discriminating red
 
 Confirm harm before design. Reuse applicable red evidence under the author-critique rules. Run the baseline only when that evidence is missing or inapplicable.
+
+A check ticket, as [the check rules](../make-anti-ci/references/check-red-green.md) define it, follows them instead in stages 2, 6, and 8.
 
 - **Reproduce the harm, not the mechanism.** A unit test showing "the code registers the wrong certificate" proves nothing when the ticket says "and therefore login breaks". The red shows the consequence the ticket names.
 - **When the shipped configuration cannot show it, build one that can:** a second profile, another code path, a harness that builds the before and the after artifact. Say in the test which configuration it discriminates on. A check that passes the same before and after is not evidence; label it so.
