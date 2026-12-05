@@ -1,6 +1,7 @@
 'use strict';
 // The watch list, the detached watcher, the locator, and what the user sees: the SessionStart hooks of both
 // harnesses and `watch status`.
+const { STATE_KEY } = require('../../../hooks/test/state-env');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -150,7 +151,7 @@ function installed(home, root, manifestDir, name, version) {
   fs.mkdirSync(scripts, { recursive: true });
   fs.writeFileSync(path.join(scripts, 'pr-to-merge.js'), `const fs = require('fs'), path = require('path');
 fs.appendFileSync(path.join(process.env.HOME, 'ran'), ${JSON.stringify(version)} + ' ' + process.argv.slice(2).join(' ') + '\\n');
-fs.writeFileSync(path.join(process.env.CLAUDE_CONFIG_DIR, 'concord', 'pr-to-merge', 'watch.json'), JSON.stringify({ entries: {} }));\n`);
+fs.writeFileSync(path.join(process.env[${JSON.stringify(STATE_KEY)}], 'concord', 'claude', 'pr-to-merge', 'watch.json'), JSON.stringify({ entries: {} }));\n`);
   return path.join(scripts, 'pr-to-merge.js');
 }
 
@@ -174,14 +175,14 @@ test('the watcher runs the check from the newest installed copy across both harn
 
 // What each harness's SessionStart hook prints, and what the user sees of it: `systemMessage`.
 const HOOKS = {
-  claude: { hook: path.join(ROOT, 'plugins', 'concord', 'hooks', 'session-state-injector.js'), envKey: 'CLAUDE_CONFIG_DIR' },
+  claude: { hook: path.join(ROOT, 'plugins', 'concord', 'hooks', 'session-state-injector.js'), envKey: STATE_KEY },
   codex: { hook: path.join(ROOT, 'plugins', 'concord-codex', 'hooks', 'session-state-injector.js'), envKey: 'CODEX_HOME' },
 };
 function sessionStart(harness, home) {
   const { hook, envKey } = HOOKS[harness];
   const proj = tempDir('ptm-proj-');
   const env = { ...process.env, HOME: path.join(home, 'home'), [envKey]: home };
-  delete env[envKey === 'CODEX_HOME' ? 'CLAUDE_CONFIG_DIR' : 'CODEX_HOME'];
+  delete env[envKey === 'CODEX_HOME' ? STATE_KEY : 'CODEX_HOME'];
   const r = spawnSync(process.execPath, [hook], { cwd: proj, env, encoding: 'utf8', input: JSON.stringify({ session_id: 's1', transcript_path: path.join(proj, 's1.jsonl'), cwd: proj, source: 'startup', hook_event_name: 'SessionStart' }) });
   return r.stdout;
 }
@@ -189,7 +190,7 @@ function sessionStart(harness, home) {
 for (const harness of ['claude', 'codex']) {
   test(`${harness}: the SessionStart hook shows the user the pending lines and that the watcher is not running; a line stops showing once watch status showed it`, () => {
     const home = tempDir(`ptm-${harness}-`);
-    const base = path.join(home, 'concord');
+    const base = harness === 'claude' ? path.join(home, 'concord', 'claude') : path.join(home, 'concord');
     assert.doesNotMatch(sessionStart(harness, home), /^\{/, 'nothing pending: the hook prints its context as before');
     runtime.addNotice(base, 'pr-to-merge', 'merged acme/app#1 into main (squash) head head1; not passed: 0; unresolved threads: 0');
     const dir = runtime.ownerDir(path.join(base, 'pr-to-merge'));

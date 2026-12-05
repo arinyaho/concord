@@ -14,8 +14,7 @@ const { dataDir, ensureDataDir, sessionRoot } = require('./data-dir');
 const { configuredServers, BARE } = require('./codex-servers');
 const { isWindows, crossPlatformOpts, crossPlatformArgs, crossPlatformCommand, needsDoubleEscape } = require('./spawn-cross-platform');
 
-// The core module sits in core/ in the Claude plugin and in engine/ in the Codex package.
-const readOnly = require(['core', 'engine'].map((d) => path.join(__dirname, '..', d, 'read-only.js')).find((p) => fs.existsSync(p)));
+const readOnly = require('./read-only');
 
 const TIMEOUT_MS = 30 * 60 * 1000;
 const MAX_BYTES = 1024 * 1024;
@@ -23,7 +22,7 @@ const GRACE_MS = 5000;
 const PREFLIGHT_MS = 60 * 1000;
 
 // The variables a child keeps; every other one, the GitHub token included, is dropped.
-const ENV_COMMON = ['PATH', 'HOME', 'USER', 'LOGNAME', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ',
+const ENV_COMMON = ['PATH', 'HOME', 'USER', 'LOGNAME', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'XDG_STATE_HOME',
   'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS',
   'SystemRoot', 'windir', 'ComSpec', 'PATHEXT', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP'];
 const ENV_HARNESS = {
@@ -42,7 +41,7 @@ const within = (p, dir) => p === dir || p.startsWith(dir + path.sep);
 
 // Claude Code: the read-only hook is the only setting; whatever it does not allow is refused, never prompted.
 function claudeArgs({ kind, sessionId, model, effort, prompt }) {
-  const guard = path.join(__dirname, '..', 'hooks', 'read-only-guard.js');
+  const guard = path.join(__dirname, 'claude-read-only-guard.js');
   const settings = { hooks: { PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: `${JSON.stringify(process.execPath)} ${JSON.stringify(guard)}` }] }] } };
   return ['-p', '--session-id', sessionId, '--setting-sources', '', '--settings', JSON.stringify(settings),
     '--permission-mode', 'dontAsk', '--permission-prompts', 'none',

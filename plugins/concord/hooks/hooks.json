@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/read-only-guard.js\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/runtime/claude-read-only-guard.js\""
           }
         ]
       }

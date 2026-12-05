@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 const fs = require('node:fs');
-const { dataDir } = require('../runtime/data-dir');
-const { readMode, readAllowedTools, allToolNames, decideClaude, DENY_REASON } = require('../core/read-only');
+const { dataDir } = require('./data-dir');
 
-// null for a session without a mode file, which this hook must never break; otherwise a decision. Once a mode file
-// is found, any error denies.
+const { readMode, readAllowedTools, allToolNames, decideClaude, DENY_REASON } = require('./read-only');
+
 function decide() {
   let event;
   try {
@@ -20,15 +19,14 @@ function decide() {
     mode = readMode(dir, event.session_id);
     if (mode === null) return null;
     const decision = decideClaude(event, mode, mode.kind === 'read' ? allToolNames(readAllowedTools(dir)) : []);
-    // A confined kind's allowed call is allowed explicitly: its agent runs where nothing else allows it.
-    return { ...decision, explicit: mode.kind !== 'read' };
+    return { ...decision, confined: mode.kind !== 'read' };
   } catch {
     return { allow: false, reason: DENY_REASON(mode?.dir || 'the prepared directory') };
   }
 }
 
 const decision = decide();
-if (decision && (!decision.allow || decision.explicit)) {
+if (decision && (!decision.allow || decision.confined)) {
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',

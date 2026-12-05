@@ -20,7 +20,7 @@ const PROPOSAL_SKILL_FILES = [
   'references/visual-authoring.md',
   'references/delivery.md',
 ];
-const SHARED_WORKFLOW_SKILLS = ['review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'find-anti', 'make-anti-ci'];
+const SHARED_WORKFLOW_SKILLS = ['check-conformance', 'check-cross-repo-compatibility', 'track-gaps', 'resolve-gap', 'review-and-fix', 'coordinate-sessions', 'pr-to-merge', 'cicd-efficiency', 'find-anti', 'make-anti-ci'];
 
 function read(file) {
   return fs.readFileSync(file, 'utf8');
@@ -86,20 +86,17 @@ test('ticket-to-pr defines the table and tests required for stateful changes', (
 
 test('ticket-to-pr applies the shared check rules to a check ticket', () => {
   const skill = read(CLAUDE_TICKET_TO_PR);
-  const section = skill.split('## Check tickets\n')[1]?.split('\n## ')[0] ?? '';
-  assert.ok(section, 'missing "Check tickets" section');
-  const link = section.match(/\]\((\.\.\/make-anti-ci\/references\/check-red-green\.md)\)/)?.[1];
-  assert.ok(link, 'Check tickets must link the shared check rules');
+  const stage2 = skill.split('### Stage 2: discriminating red\n')[1]?.split('\n## ')[0] ?? '';
+  const link = stage2.match(/^For a check ticket, stages 2, 6, and 8 follow \[the check rules\]\((\.\.\/make-anti-ci\/references\/check-red-green\.md)\)\.$/m)?.[1];
+  assert.ok(link, 'stage 2 must send a check ticket to the shared check rules');
   assert.ok(fs.existsSync(path.join(path.dirname(CLAUDE_TICKET_TO_PR), link)), link);
-  assert.match(section, /stages 2, 6, and 8/);
-  assert.match(section, /rejecting the violation rather than reproducing the harm/);
-  assert.match(skill, /A check ticket has its own red; see "Check tickets"\./);
 });
 
 test('ticket-to-pr requires a red that reproduces the harm before the design', () => {
   const skill = read(CLAUDE_TICKET_TO_PR);
   const section = skill.split('### Stage 2: discriminating red\n')[1]?.split('\n### ')[0] ?? '';
   for (const pattern of [/Reproduce the harm, not the mechanism/, /build one that can/, /Record what the run ran against/, /refuse to pass for the wrong reason/]) assert.match(section, pattern);
+  assert.match(section, /Reuse applicable red evidence.*Run the baseline only when that evidence is missing or inapplicable/);
 });
 
 test('ticket-to-pr sorts work by design versus applying a decision, waits once, and hands off through the ticket', () => {
@@ -144,6 +141,11 @@ test('Claude and Codex source packages ship the same proposal-package-authoring 
     assert.ok(fs.existsSync(codex), `Codex source package is missing ${file}`);
     assert.equal(read(codex), read(claude));
   }
+});
+
+test('Claude and Codex source packages ship the same cicd-efficiency skill', () => {
+  const skill = 'skills/cicd-efficiency/SKILL.md';
+  assert.equal(read(path.join(REPO, 'plugins/concord-codex', skill)), read(path.join(REPO, 'plugins/concord', skill)));
 });
 
 pluginInstallE2ETest('plugin-install e2e: clean Claude and Codex installs discover the same shared skills', (t) => {
@@ -203,6 +205,14 @@ pluginInstallE2ETest('plugin-install e2e: clean Claude and Codex installs discov
   const codexSkills = JSON.parse(run('codex', ['debug', 'prompt-input'], codexEnv))
     .flatMap(({ content = [] }) => content)
     .find(({ text }) => text?.startsWith('<skills_instructions>'))?.text;
+
+  const authorCritique = 'skills/author-critique/SKILL.md';
+  assert.equal(
+    read(path.join(codexInstall.installedPath, authorCritique)),
+    read(path.join(claudeInstall.installPath, authorCritique)),
+  );
+  assert.ok(claudeSkills?.includes('concord:author-critique'));
+  assert.match(codexSkills, /(?:^|\n)- concord:author-critique: /);
 
   assert.equal(codex, claude);
   assert.equal(codexTicketToPr, claudeTicketToPr);

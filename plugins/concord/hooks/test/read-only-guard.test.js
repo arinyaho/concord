@@ -1,4 +1,5 @@
 'use strict';
+const { stateEnv } = require('./state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { tempDir } = require('./temp-dir');
 const { DENY_REASON } = require('../../core/read-only');
 
-const HOOK = path.join(__dirname, '..', 'read-only-guard.js');
+const HOOK = path.join(__dirname, '..', '..', 'runtime', 'claude-read-only-guard.js');
 
 function setup() {
   const dir = tempDir('rog-');
@@ -78,12 +79,12 @@ test('malformed stdin prints nothing and exits 0', () => {
 
 test('the hook reads the Claude Code data directory even when the session id is not in its environment', () => {
   const base = tempDir('rog-cfg-');
-  const dir = path.join(base, 'concord', 'explain-pr');
+  const dir = path.join(base, 'concord', 'claude', 'explain-pr');
   const prepared = path.join(dir, 'prs', 'p');
   fs.mkdirSync(prepared, { recursive: true });
   fs.mkdirSync(path.join(dir, 'modes'));
   fs.writeFileSync(path.join(dir, 'modes', 'A'), JSON.stringify({ kind: 'read', dir: fs.realpathSync(prepared) }));
-  const env = { ...process.env, CLAUDE_CONFIG_DIR: base, CODEX_HOME: tempDir('rog-codex-') };
+  const env = { ...process.env, ...stateEnv(base), CODEX_HOME: tempDir('rog-codex-') };
   delete env.EXPLAIN_PR_DIR;
   delete env.CLAUDE_CODE_SESSION_ID;
   const r = spawnSync('node', [HOOK], { input: bash('A'), encoding: 'utf8', env });
@@ -94,7 +95,7 @@ test('hooks.json registers the guard on every PreToolUse', () => {
   const hooks = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hooks.json'), 'utf8')).hooks;
   const entry = hooks.PreToolUse.find((e) => e.matcher === '*');
   assert.ok(entry);
-  assert.equal(entry.hooks[0].command, 'node "${CLAUDE_PLUGIN_ROOT}/hooks/read-only-guard.js"');
+  assert.equal(entry.hooks[0].command, 'node "${CLAUDE_PLUGIN_ROOT}/runtime/claude-read-only-guard.js"');
 });
 
 test('a name in allowed-tools.json that is not an MCP tool is not allowed', () => {

@@ -82,6 +82,19 @@ test('codex pr-to-merge is the shared skill without its tests', () => {
   assert.ok(!fs.existsSync(path.join(bundled, 'test')));
 });
 
+test('author-critique and its workflow links travel with both plugin packages', () => {
+  for (const skill of ['author-critique', 'ticket-to-pr', 'initiative-to-prs', 'review-and-fix']) {
+    const relative = path.join('skills', skill, 'SKILL.md');
+    const shared = fs.readFileSync(path.join(REPO, 'plugins/concord', relative), 'utf8');
+    const bundled = fs.readFileSync(path.join(REPO, 'plugins/concord-codex', relative), 'utf8');
+
+    assert.strictEqual(bundled, shared, `${relative} drifted — re-run node plugins/concord-codex/bin/bundle.mjs`);
+    if (skill !== 'author-critique') {
+      assert.ok(shared.includes('../author-critique/SKILL.md'), `${skill} must link to the bundled author-critique skill`);
+    }
+  }
+});
+
 test('codex work-report package has the exact shared file set and bytes', () => {
   const src = path.join(REPO, 'plugins/concord/skills/work-report');
   const bundled = path.join(REPO, 'plugins/concord-codex/skills/work-report');

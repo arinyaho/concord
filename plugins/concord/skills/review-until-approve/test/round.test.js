@@ -1,5 +1,6 @@
 'use strict';
 // review-until-approve.js against a fake GitHub and fake confined agents: rounds, publishing, decisions, and failures.
+const { stateEnv } = require('../../../hooks/test/state-env');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -27,7 +28,7 @@ const posts = (w, what = /reviews$/) => w.calls().filter((c) => c.a.includes('PO
 const lastState = (w) => stateOf(w.read().reviews.filter((r) => r.author === 'rev').at(-1).body);
 const labels = (w) => w.read().pr.labels.nodes.map((l) => l.name);
 const leftovers = (w) => {
-  const base = path.join(w.config, 'concord');
+  const base = path.join(w.config, 'concord', 'claude');
   const ls = (d) => { try { return fs.readdirSync(d); } catch { return []; } };
   return {
     modes: ls(path.join(base, 'explain-pr', 'modes')),
@@ -209,7 +210,7 @@ test('a stopped round stops its agent, removes its round directory, and frees it
   const w = world();
   w.agents({ reviewer: [proposal], verifier: [{ findings: [], verdicts: [] }], sleep: 60000 });
   const { spawn } = require('node:child_process');
-  const env = { PATH: `${w.bin}${path.delimiter}${process.env.PATH}`, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp', CLAUDE_CONFIG_DIR: w.config, GH_TOKEN: TOKEN,
+  const env = { PATH: `${w.bin}${path.delimiter}${process.env.PATH}`, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR || '/tmp', CLAUDE_CONFIG_DIR: w.config, ...stateEnv(w.config), GH_TOKEN: TOKEN,
     GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: `url.file://${path.join(w.dir, 'remote')}/.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/', GIT_CONFIG_KEY_1: 'protocol.file.allow', GIT_CONFIG_VALUE_1: 'always' };
   const child = spawn(process.execPath, [require('./world').SCRIPT, 'round', 'o/r', '5', '--harness', 'claude'], { env, stdio: 'ignore' });
   const marker = path.join(w.bin, 'sleeping');
@@ -222,7 +223,7 @@ test('a stopped round stops its agent, removes its round directory, and frees it
   assert.throws(() => process.kill(agentPid, 0), 'the agent is stopped');
   assert.deepEqual(leftovers(w).prs, []);
   assert.deepEqual(leftovers(w).rounds, []);
-  assert.ok(!fs.existsSync(path.join(w.config, 'concord', 'review-until-approve', 'locks', 'o__r__5__rev.lock')));
+  assert.ok(!fs.existsSync(path.join(w.config, 'concord', 'claude', 'review-until-approve', 'locks', 'o__r__5__rev.lock')));
 });
 
 test('an asked finding is closed only by the user or by fixed, whatever the verifier says', () => {
@@ -297,7 +298,7 @@ test('criterion 7: an agent that cannot start, or whose hook did not run, posts 
   assert.deepEqual(leftovers(c), { modes: [], prs: [], rounds: [] });
   // Neither counts against the daily cap.
   for (const x of [w, c]) {
-    const dir = path.join(x.config, 'concord', 'review-until-approve', 'notices');
+    const dir = path.join(x.config, 'concord', 'claude', 'review-until-approve', 'notices');
     for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).failed, undefined, f);
   }
 });
@@ -307,7 +308,7 @@ test('criterion 8: after a published round the mode files, the round directory, 
   w.agents({ reviewer: [proposal], verifier: [{ findings: [kept()], verdicts: [] }] });
   run(w, ['round', 'o/r', '5']);
   assert.deepEqual(leftovers(w), { modes: [], prs: [], rounds: [] });
-  assert.ok(fs.existsSync(path.join(w.config, 'concord', 'explain-pr', 'modes')), 'the agents did run');
+  assert.ok(fs.existsSync(path.join(w.config, 'concord', 'claude', 'explain-pr', 'modes')), 'the agents did run');
 });
 
 test('criterion 9: a public pull request\'s round directory holds no closing-ticket or related-repository content; a private one does', () => {
@@ -493,7 +494,7 @@ test('criterion 14: a seventh agent round within 24 hours does not run; carried,
 
 test('criterion 17: a second concurrent round on the same pull request and account prints locked', () => {
   const w = world();
-  const dir = path.join(w.config, 'concord', 'review-until-approve', 'locks');
+  const dir = path.join(w.config, 'concord', 'claude', 'review-until-approve', 'locks');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'o__r__5__rev.lock'), JSON.stringify({ pid: process.pid, start: startTime(process.pid) }));
   assert.deepEqual(run(w, ['round', 'o/r', '5']).out, [{ event: 'locked' }]);
