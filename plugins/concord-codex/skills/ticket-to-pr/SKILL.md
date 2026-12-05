@@ -48,14 +48,14 @@ If review is skipped and there is an approved design or governing parent, reuse 
 
 Confirm harm before design. Reuse applicable red evidence under the author-critique rules. Run the baseline only when that evidence is missing or inapplicable.
 
+A check ticket, as [the check rules](../make-anti-ci/references/check-red-green.md) define it, follows them instead in stages 2, 6, and 8.
+
 - **Reproduce the harm, not the mechanism.** A unit test showing "the code registers the wrong certificate" proves nothing when the ticket says "and therefore login breaks". The red shows the consequence the ticket names.
 - **When the shipped configuration cannot show it, build one that can:** a second profile, another code path, a harness that builds the before and the after artifact. Say in the test which configuration it discriminates on. A check that passes the same before and after is not evidence; label it so.
 - **Record what the run ran against:** image tags, dependency pins, the commit each artifact was built from, and where they differ from what the branch declares.
 - **Make both phases refuse to pass for the wrong reason.** A red phase that passes means the harness failed. A green phase whose preconditions were not met is inconclusive.
 
 If the red needs an image built or an environment stood up, build it. If the harm does not reproduce against the unchanged code, the ticket's premise is unproven: write the evidence on the ticket and put the premise to the user as a product decision.
-
-For a check ticket, stages 2, 6, and 8 follow [the check rules](../make-anti-ci/references/check-red-green.md).
 
 ### Stage 3: the design document
 
