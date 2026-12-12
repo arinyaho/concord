@@ -43,7 +43,7 @@ Start one subagent per unit, in the background, in its own worktree created as t
 
 The prompt contains, in this order:
 
-1. The skill to run (default `ticket-to-pr`) and the ticket, with where its acceptance criteria are and what is out of scope.
+1. The skill to run (default `ticket-to-pr`) and the ticket, with where its acceptance criteria are and what is out of scope. Include the user-specified mien profile name and its scope in the original and successor prompts. Never pass credentials.
 2. The repository, the worktree path, the branch name, and the branch its pull request targets, which it is cut from.
 3. The local path of the design document the unit implements, when one exists, and the design pull request's link. The path is the one valid when this worker starts: the design worktree while it exists (it is kept until every unit has ended), afterwards a checkout that contains the merged design. For a unit in another repository, that is a checkout of the repository that owns the design.
 4. File ownership: the files this unit changes, and the files other units or people own.

@@ -269,3 +269,14 @@ test('ticket-to-pr reuses skill instructions only while available to the executi
   assert.match(rules, /after compaction or handoff.*missing or outdated/i);
   assert.match(rules, /catalog entry.*prior invocation.*insufficient/i);
 });
+
+test('workers inherit the requested identity and report unavailable dependencies without completing the unit', () => {
+  for (const plugin of ['concord', 'concord-codex']) {
+    const root = `plugins/${plugin}/skills/coordinate-sessions`;
+    const prompt = section(read(`${root}/SKILL.md`), '## 3. Start a worker');
+    assert.match(prompt, /mien profile.*successor.*never pass credentials/i);
+    const worker = read(`${root}/references/worker.md`);
+    assert.match(worker, /required dependency.*unavailable.*independent work.*blocked.*resume/i);
+    assert.match(worker, /^\| `blocked` .*required dependency/m);
+  }
+});
