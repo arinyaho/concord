@@ -9,11 +9,11 @@ description: >-
 
 # Review and fix
 
-A fresh reviewer reviews the target. You, the author or delivering session, verify and fix findings. A new reviewer rechecks fixes.
+You verify and fix findings. Use fresh reviewers for review and rechecks.
 
-Nothing here ends your run. When a reviewer cannot be started or returns nothing, try once more, then record "review not run" (step 6) and continue your workflow.
+Nothing here ends your run. Retry an absent or empty review once, then record "review not run" and continue.
 
-The reviewer runs the project's commands in your environment. Use this skill only for work you or the user own; a pull request by an author the user does not trust goes to `review-until-approve`.
+Review only owned work. Reviewers run project commands locally. A PR by an author the user does not trust goes to `review-until-approve`.
 
 Invoking this skill authorizes: fixes in the target, commits on your own branch, the record on the ticket and the pull request, and one follow-up ticket for minor points. When the caller asks for the outcome to be returned, write nothing to a ticket, a pull request, or the tracker: return the record and the follow-ups in your result.
 
@@ -25,7 +25,7 @@ Invoking this skill authorizes: fixes in the target, commits on your own branch,
 | A ticket URL or key | Ticket |
 | A branch, a pull request of your own, or nothing (the current branch) | Change |
 
-For a change, fix two commits now: the head, and the base, which is the merge base of the head with the branch the pull request targets or will target. Fetch first, and use the commit hashes from here on.
+Fetch and pin the change head and the base, which is the merge base of the head with the branch the pull request targets or will target. Use hashes.
 
 ## 2. Write the review request
 
@@ -54,14 +54,14 @@ Find related repositories in project rules, submodules, manifests, and the ticke
 
 ## 3. Start the reviewer
 
-Start one subagent of your own harness in a fresh context, on the most capable model class the harness offers, and wait for it with one blocking wait.
+Use one fresh context on your harness’s most capable allowed model. Start one subagent and wait once.
 
-- Where the `reviewer` agent definition is available (Claude Code: agent type `concord:reviewer`), start it with the review request as its whole prompt.
-- Otherwise the prompt is the content of `references/reviewer.md` next to this file, followed by the review request.
+- For `concord:reviewer`, send only the review request.
+- Otherwise prepend `references/reviewer.md` next to this file to the request.
 - Under Codex, only when no subagent can be started, run one separate Codex process in the same checkout, with these flags exactly: `codex exec --cd <checkout> --sandbox workspace-write --skip-git-repo-check "<prompt>"`.
 - Never start another vendor's agent.
 
-Return **Findings** (severity, location, reason, evidence), **Unverified** (with reasons), and **Covered** (what was read and both reports).
+Collect **Findings**, **Unverified** and **Covered**.
 
 ## 4. Verify and fix
 
@@ -97,17 +97,21 @@ If a later base merge changes covered lines, recheck those lines in the same for
 
 ## 6. Record
 
-Before recording, refresh compatibility rows with the procedure even when no reviewer recheck ran. Apply steps 4–5 to new findings using remaining rechecks and refresh fixed rows. Write or return the outcome. Nothing else is stored.
+Before recording, refresh compatibility rows with the procedure even when no reviewer recheck ran. Apply steps 4–5 to new findings using remaining rechecks and refresh fixed rows.
 
-- **Ticket:** a comment with the reviewed commit (or the document and its commit), each finding with its severity and what was done about it, author-critique results and any fix without an independent recheck, each rejected finding with its evidence, and the unverified items. Include both reports or links to their records, with recheck revisions. For a design document, the comment goes on the ticket the document belongs to.
-- **Pull request body**, when there is one: the same summary.
+For code changes only, the caller runs pstack `/no-comments` on changed lines in the pinned `base...head` diff in an isolated copy. Exclude tickets, designs and docs-only changes. In three-stage reviews defer this pass to the caller’s third stage after pstack code review. Reuse only a successful result matching base, head and scope.
 
-If a `blocker` is still open, keep the pull request a draft (or leave the design or ticket unapproved), list the open finding in the record, and go on with work that does not depend on it.
+Use the installed skill and its approval rules within existing authority. Inspect its diff and apply accepted fixes on the target through steps 4–5 within remaining rechecks. Commit, retest, refresh affected reports and check the new head. Record the checked revisions, deletions, flags and outcomes. A missing, failed or pending pass is a `blocker` until resolved. Report the reason and resume point. Clear only this blocker on success.
 
-Summarize findings by severity, fixes, rejections, unverified items, and open findings.
+- **Ticket:** record target, revisions, author critique, findings by severity, actions, rejection evidence, fixes without recheck, unverified items and both reports or links. Use the owning ticket for designs.
+- **Pull request body**, when present, gets the same summary.
+
+Return both records instead of posting when requested. Nothing else is stored.
+
+For open blockers, keep the pull request a draft or withhold ticket/design approval. List blockers and continue independent work.
 
 ## What this skill does not do
 
-- It does not run the test suite as a gate. Run the checks your workflow requires yourself; CI runs on the pull request.
+- It does not run the test suite as a gate. Run required checks yourself.
 - It does not decide whether a pull request may merge.
 - It does not start a second broad review. Run one only when the user or a coordinating session asks, with a new reviewer and the same request.
