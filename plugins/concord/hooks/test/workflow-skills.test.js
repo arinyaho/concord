@@ -252,7 +252,6 @@ test('the codex exec fallback carries the flags an unattended run needs, and the
   assert.match(routing, /A worker's children are the reviewers `review-and-fix` starts, the Deep model that examines a design decision/);
 });
 
-
 test('ticket-to-pr scopes dependencies to the work and keeps evidence and authority separate', () => {
   const rules = section(skill('ticket-to-pr'), '## Stage dependencies');
   assert.match(rules, /named profile.*mien exec <profile> --.*never fall back/i);
@@ -262,4 +261,11 @@ test('ticket-to-pr scopes dependencies to the work and keeps evidence and author
   assert.match(rules, /missing.*block.*dependent work/i);
   assert.match(rules, /pstack.*command.*revision.*environment.*scenario/);
   assert.match(rules, /cannot replace independent review or decide readiness/);
+});
+
+test('ticket-to-pr reuses skill instructions only while available to the executing worker', () => {
+  const rules = section(skill('ticket-to-pr'), '## Stage dependencies');
+  assert.match(rules, /at each stage.*reuse.*current context.*without rereading/i);
+  assert.match(rules, /after compaction or handoff.*missing or outdated/i);
+  assert.match(rules, /catalog entry.*prior invocation.*insufficient/i);
 });

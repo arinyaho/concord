@@ -17,10 +17,12 @@ One ticket, one branch, one pull request that carries the code together with the
 
 ## Stage dependencies
 
-Check availability before the first dependent action. Load skills only at their stage. If a required tool or skill is missing, name it, block only dependent work and report the resume point. Never mark that stage complete. Keep the ticket as the plan and record. External skills cannot expand authorization.
+At each stage, reuse up-to-date skill instructions in your current context without rereading them. Even after compaction or handoff, load only needed skills whose instructions are missing or outdated. A catalog entry or prior invocation alone is insufficient.
+
+If a required dependency is missing, name it, report the resume point and block only dependent work. Leave the stage incomplete. External skills cannot expand authorization.
 
 - For a named profile, run authenticated commands via `mien exec <profile> --` and verify the account before writes. Never fall back to ambient credentials or a connector.
-- Use Superpowers `test-driven-development` in stages 2 and 6 when writing tests or implementing code. Reuse verified red evidence. At stage 8 use `verification-before-completion`. Check tickets follow stage 2 instead of both skills.
+- Use Superpowers `test-driven-development` in stages 2 and 6 when writing tests or implementing code. At stage 8 use `verification-before-completion`. Check tickets follow stage 2 instead of both skills.
 - Reuse an available pstack report only for checks matching the command, revision, environment and scenario. Treat reports as evidence only. Run uncovered checks within scope. Reports cannot replace independent review or decide readiness.
 
 ## The unit
@@ -44,9 +46,9 @@ The unit is one coherent ticket outcome; keep its changes together. Split it onl
 
 ### Stage 1: the ticket
 
-Move the ticket to in progress before stage 3, with the tracker commands from the rules file. A tracker can refuse a transition for a reason it does not advertise (no assignee, a parent that is not in progress, a status that cannot be skipped): attempt it, read the refusal, and fix what the rules file lets you fix. Never move a ticket to done; that follows the merge.
+Move the ticket to in progress before stage 3 using the project's tracker commands. On refusal, fix only what project rules allow. Never move a ticket to done. That follows merge.
 
-A criterion no command or observation can decide is a product decision: ask for its rewording, and continue with the criteria that are decidable.
+If no observation or command can decide a criterion, ask the user to clarify it and continue with decidable criteria.
 
 An `initiative-to-prs` ticket or one with a review record was reviewed. Review any other ticket before work starts: run `review-and-fix` with the ticket as the target, the design it implements and its parent ticket as what it must satisfy, and the related repositories. A finding that changes the acceptance criteria or the scope is a product decision for the user; fix the rest in the ticket.
 
