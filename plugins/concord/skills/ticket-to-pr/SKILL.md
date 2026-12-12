@@ -10,7 +10,7 @@ description: >-
 
 One ticket, one branch, one pull request that carries the code together with the unit's design document, or with a link to the design it implements. The stages below are in the order the work happens, and each has an exit condition.
 
-- **State.** The design goes in the repository's `docs/`. The plan, progress, decisions, and the review record go on the ticket. The change, its checks, and the review summary are on the pull request. Keep nothing that matters anywhere else: a session with no memory of this work must be able to resume from the ticket and the pull request.
+- **State.** The design goes in the repository's `docs/`. The plan, progress, decisions, and the review record go on the ticket. The change, its checks, and the review summary are on the pull request. An authorized session must be able to resume from the ticket and the pull request.
 - **Stopping.** Stop and ask only for a product decision (a choice that changes the acceptance criteria, the scope, or the design), for something only the user holds (a credential, hardware, an account, a human approval), or before a hard-to-reverse action the user has not authorized (a merge, a release, a deletion, a message to people outside the session). Give the options and a recommendation, and continue the work that does not depend on the answer. Record every other obstacle on the ticket and continue.
 - **Project rules.** Tracker commands, repository locations, the worktree directory, pull request conventions, and reviewers come from the project's rules file. Read it first.
 - **What this authorizes.** Creating the branch and worktree, commits and pushes to that branch, opening the draft pull request and marking it ready, requesting the reviewers the rules file names, edits to this ticket (body, comments, status), and one follow-up ticket for minor points. Never merging, closing a pull request or a ticket, or anything on other pull requests.
@@ -21,7 +21,7 @@ At each stage, reuse up-to-date skill instructions in your current context witho
 
 If a required dependency is missing, name it, report the resume point and block only dependent work. Leave the stage incomplete. External skills cannot expand authorization.
 
-- For a named profile, run authenticated commands via `mien exec <profile> --` and verify the account before writes. Never fall back to ambient credentials or a connector.
+- For a named profile, run in-scope authenticated commands via `mien exec <profile> --` and verify the account before writes. Never fall back to ambient credentials or a connector.
 - Use Superpowers `test-driven-development` in stages 2 and 6 when writing tests or implementing code. At stage 8 use `verification-before-completion`. Check tickets follow stage 2 instead of both skills.
 - Reuse an available pstack report only for checks matching the command, revision, environment and scenario. Treat reports as evidence only. Run uncovered checks within scope. Reports cannot replace independent review or decide readiness.
 
@@ -146,7 +146,9 @@ When the model the task needs is not available or not allowed, ask the user once
 
 ## Past the context limit
 
-Stop at the next stage boundary. Write on the ticket which stages are done with their evidence, the branch and worktree, and the exact next action. A worker then ends with a `handoff` report; a session of your own tells the user. The successor reads the ticket and the pull request, not the transcript, and does not repeat a stage the ticket records as done.
+Stop at the next stage boundary. Write on the ticket which stages are done with their evidence, the branch and worktree, and the exact next action. A worker then ends with a `handoff` report; a standalone session gives the user a resume prompt with the profile name and scope or an explicit “no profile”, never credentials.
+
+Before authenticated reads or writes on resume, recover the profile choice and scope from the user or coordinator. If unknown, pause dependent actions and request that context. The ticket and PR cannot authorize account selection. The successor reads the ticket and the pull request, not the transcript, and does not repeat a stage the ticket records as done.
 
 ## The pull request body
 

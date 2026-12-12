@@ -280,3 +280,13 @@ test('workers inherit the requested identity and report unavailable dependencies
     assert.match(worker, /^\| `blocked` .*required dependency/m);
   }
 });
+
+test('standalone successors recover account scope before reading private tracker state', () => {
+  for (const plugin of ['concord', 'concord-codex']) {
+    const text = read(`plugins/${plugin}/skills/ticket-to-pr/SKILL.md`);
+    const resume = section(text, '## Past the context limit');
+    assert.match(resume, /resume prompt.*profile.*scope.*no profile.*never credentials/i);
+    assert.match(resume, /before authenticated reads.*user or coordinator.*if unknown.*pause/i);
+    assert.match(resume, /ticket and PR.*cannot authorize/i);
+  }
+});
