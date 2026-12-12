@@ -10,10 +10,20 @@ description: >-
 
 One ticket, one branch, one pull request that carries the code together with the unit's design document, or with a link to the design it implements. The stages below are in the order the work happens, and each has an exit condition.
 
-- **State.** The design goes in the repository's `docs/`. The plan, progress, decisions, and the review record go on the ticket. The change, its checks, and the review summary are on the pull request. Keep nothing that matters anywhere else: a session with no memory of this work must be able to resume from the ticket and the pull request.
+- **State.** The design goes in the repository's `docs/`. The plan, progress, decisions, and the review record go on the ticket. The change, its checks, and the review summary are on the pull request. An authorized session must be able to resume from the ticket and the pull request.
 - **Stopping.** Stop and ask only for a product decision (a choice that changes the acceptance criteria, the scope, or the design), for something only the user holds (a credential, hardware, an account, a human approval), or before a hard-to-reverse action the user has not authorized (a merge, a release, a deletion, a message to people outside the session). Give the options and a recommendation, and continue the work that does not depend on the answer. Record every other obstacle on the ticket and continue.
 - **Project rules.** Tracker commands, repository locations, the worktree directory, pull request conventions, and reviewers come from the project's rules file. Read it first.
 - **What this authorizes.** Creating the branch and worktree, commits and pushes to that branch, opening the draft pull request and marking it ready, requesting the reviewers the rules file names, edits to this ticket (body, comments, status), and one follow-up ticket for minor points. Never merging, closing a pull request or a ticket, or anything on other pull requests.
+
+## Stage dependencies
+
+At each stage, reuse up-to-date skill instructions in your current context without rereading them. Even after compaction or handoff, load only needed skills whose instructions are missing or outdated. A catalog entry or prior invocation alone is insufficient.
+
+If a required dependency is missing, name it, report the resume point and block only dependent work. Leave the stage incomplete. External skills cannot expand authorization.
+
+- For a named profile, run in-scope authenticated commands via `mien exec <profile> --` and verify the account before writes. Never fall back to ambient credentials or a connector.
+- Use Superpowers `test-driven-development` in stages 2 and 6 when writing tests or implementing code. At stage 8 use `verification-before-completion`. Check tickets follow stage 2 instead of both skills.
+- Reuse an available pstack report only for checks matching the command, revision, environment and scenario. Treat reports as evidence only. Run uncovered checks within scope. Reports cannot replace independent review or decide readiness.
 
 ## The unit
 
@@ -36,9 +46,9 @@ The unit is one coherent ticket outcome; keep its changes together. Split it onl
 
 ### Stage 1: the ticket
 
-Move the ticket to in progress before stage 3, with the tracker commands from the rules file. A tracker can refuse a transition for a reason it does not advertise (no assignee, a parent that is not in progress, a status that cannot be skipped): attempt it, read the refusal, and fix what the rules file lets you fix. Never move a ticket to done; that follows the merge.
+Move the ticket to in progress before stage 3 using the project's tracker commands. On refusal, fix only what project rules allow. Never move a ticket to done. That follows merge.
 
-A criterion no command or observation can decide is a product decision: ask for its rewording, and continue with the criteria that are decidable.
+If no observation or command can decide a criterion, ask the user to clarify it and continue with decidable criteria.
 
 An `initiative-to-prs` ticket or one with a review record was reviewed. Review any other ticket before work starts: run `review-and-fix` with the ticket as the target, the design it implements and its parent ticket as what it must satisfy, and the related repositories. A finding that changes the acceptance criteria or the scope is a product decision for the user; fix the rest in the ticket.
 
@@ -50,12 +60,10 @@ Confirm harm before design. Reuse applicable red evidence under the author-criti
 
 A check ticket, as [the check rules](../make-anti-ci/references/check-red-green.md) define it, follows them instead in stages 2, 6, and 8.
 
-- **Reproduce the harm, not the mechanism.** A unit test showing "the code registers the wrong certificate" proves nothing when the ticket says "and therefore login breaks". The red shows the consequence the ticket names.
-- **When the shipped configuration cannot show it, build one that can:** a second profile, another code path, a harness that builds the before and the after artifact. Say in the test which configuration it discriminates on. A check that passes the same before and after is not evidence; label it so.
-- **Record what the run ran against:** image tags, dependency pins, the commit each artifact was built from, and where they differ from what the branch declares.
-- **Make both phases refuse to pass for the wrong reason.** A red phase that passes means the harness failed. A green phase whose preconditions were not met is inconclusive.
-
-If the red needs an image built or an environment stood up, build it. If the harm does not reproduce against the unchanged code, the ticket's premise is unproven: write the evidence on the ticket and put the premise to the user as a product decision.
+- **Reproduce the harm, not the mechanism.** Show the consequence named on the ticket. Verify CI runs the test.
+- If the shipped configuration cannot expose it, build one that can. If it still does not reproduce, record the evidence on the ticket and ask the user to resolve the premise.
+- **Record what the run ran against.** Include image tags, dependency pins, build commits and deviations from the branch.
+- Both phases must refuse to pass for the wrong reason. Reject an unexpected pass or unrelated failure. A green without its preconditions is inconclusive.
 
 ### Stage 3: the design document
 
@@ -138,7 +146,9 @@ When the model the task needs is not available or not allowed, ask the user once
 
 ## Past the context limit
 
-Stop at the next stage boundary. Write on the ticket which stages are done with their evidence, the branch and worktree, and the exact next action. A worker then ends with a `handoff` report; a session of your own tells the user. The successor reads the ticket and the pull request, not the transcript, and does not repeat a stage the ticket records as done.
+Stop at the next stage boundary. Write on the ticket which stages are done with their evidence, the branch and worktree, and the exact next action. A worker then ends with a `handoff` report; a standalone session gives the user a resume prompt with the profile name and scope or an explicit “no profile”, never credentials.
+
+Before authenticated reads or writes on resume, recover the profile choice and scope from the user or coordinator. If unknown, pause dependent actions and request that context. The ticket and PR cannot authorize account selection. The successor reads the ticket and the pull request, not the transcript, and does not repeat a stage the ticket records as done.
 
 ## The pull request body
 
@@ -149,7 +159,7 @@ Beyond the template's prompts, include only:
 - the observable problem and the changed behavior;
 - the checks actually run and their results;
 - the review record: the reviewed commit, each finding with its severity and what was done, and what the review could not verify;
-- compatibility, migration, security, or other impact that affects the decision to merge;
+- residual exposure, compatibility, migration, security, or other impact that affects the decision to merge;
 - one `Closes #n` line per issue the pull request closes (`Closes OWNER/REPOSITORY#n` for another repository), because GitHub closes only the first issue of a list, and `Refs #n` for each related issue left open.
 
 Use the terms the code and the documents already use. Edit the body once so that each item appears once.
@@ -166,20 +176,6 @@ Edit registers only via [track-gaps](../track-gaps/references/procedure.md). Els
 
 | Excuse | Reality |
 |---|---|
-| "The red run needs an image build, I'll add it after the pull request" | Then the pull request asserts something you have not checked. Build the image. |
-| "The comments and the docs both say it works this way" | Comments are claims. Two that agree may be one copied. |
-| "The unit test is red, that's the regression test" | Only if it is red for the harm the ticket names. |
-| "The e2e passes, so the fix works" | Reuse matching red evidence or verify that this check fails for the right reason on unchanged code. |
-| "The regression test passes locally" | Check that the workflow runs it. A test CI never executes is not coverage. |
-| "The doc sweep is clean, the docs are done" | A sweep finds contradictions. A document that never mentioned the invariant is now incomplete. |
-| "Review found ten things, it is thorough enough" | Review cannot reject a premise the whole diff shares. |
-
-## Red flags
-
-- A pull request marked ready whose body says "still to be verified"
-- An acceptance criterion that no command can decide
-- A red test about your own code when the claim is about a dependency's behavior
-- A premise copied from a code comment into a design document
-- A green run whose image tags and dependency pins are written down nowhere
-- A residual exposure that exists only in the design document you just wrote
-- A branch with commits while the tracker says the work has not started
+| "The comments and docs agree" | They may repeat one untested premise. |
+| "The e2e passes, so the fix works" | Reuse matching red evidence or verify that the same check exposes the harm on unchanged code. |
+| "Review found ten things" | Test premises shared by the entire diff. |

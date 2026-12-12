@@ -252,3 +252,56 @@ test('the codex exec fallback carries the flags an unattended run needs, and the
   assert.match(routing, /A worker's children are the reviewers `review-and-fix` starts, the Deep model that examines a design decision/);
 });
 
+test('ticket-to-pr scopes dependencies to the work and keeps evidence and authority separate', () => {
+  const rules = section(skill('ticket-to-pr'), '## Stage dependencies');
+  assert.match(rules, /named profile.*mien exec <profile> --.*never fall back/i);
+  assert.match(rules, /test-driven-development.*2 and 6/);
+  assert.match(rules, /8.*verification-before-completion/);
+  assert.match(rules, /check tickets.*stage 2 instead of both skills/i);
+  assert.match(rules, /missing.*block.*dependent work/i);
+  assert.match(rules, /pstack.*command.*revision.*environment.*scenario/);
+  assert.match(rules, /cannot replace independent review or decide readiness/);
+});
+
+test('ticket-to-pr reuses skill instructions only while available to the executing worker', () => {
+  const rules = section(skill('ticket-to-pr'), '## Stage dependencies');
+  assert.match(rules, /at each stage.*reuse.*current context.*without rereading/i);
+  assert.match(rules, /after compaction or handoff.*missing or outdated/i);
+  assert.match(rules, /catalog entry.*prior invocation.*insufficient/i);
+});
+
+test('workers inherit the requested identity and report unavailable dependencies without completing the unit', () => {
+  for (const plugin of ['concord', 'concord-codex']) {
+    const root = `plugins/${plugin}/skills/coordinate-sessions`;
+    const prompt = section(read(`${root}/SKILL.md`), '## 3. Start a worker');
+    assert.match(prompt, /mien profile.*successor.*never pass credentials/i);
+    const worker = read(`${root}/references/worker.md`);
+    assert.match(worker, /required dependency.*unavailable.*independent work.*blocked.*resume/i);
+    assert.match(worker, /^\| `blocked` .*required dependency/m);
+  }
+});
+
+test('standalone successors recover account scope before reading private tracker state', () => {
+  for (const plugin of ['concord', 'concord-codex']) {
+    const text = read(`plugins/${plugin}/skills/ticket-to-pr/SKILL.md`);
+    const resume = section(text, '## Past the context limit');
+    assert.match(resume, /resume prompt.*profile.*scope.*no profile.*never credentials/i);
+    assert.match(resume, /before authenticated reads.*user or coordinator.*if unknown.*pause/i);
+    assert.match(resume, /ticket and PR.*cannot authorize/i);
+  }
+});
+
+test('coordinators and fresh reviewers retain scoped access before private reads', () => {
+  for (const plugin of ['concord', 'concord-codex']) {
+    const root = `plugins/${plugin}/skills`;
+    const coord = read(`${root}/coordinate-sessions/SKILL.md`);
+    assert.match(section(coord, '## 1. Set up the working documents'), /mien profile.*scope.*no profile.*never credentials/i);
+    assert.match(section(coord, '## 7. Hand over'), /before authenticated reads.*profile.*unknown.*ask the user/i);
+    const review = read(`${root}/review-and-fix/SKILL.md`);
+    for (const heading of ['## 2. Write the review request', '## 5. Recheck']) {
+      assert.match(section(review, heading), /^Access: .*profile.*scope/m);
+    }
+    const reviewer = read(`${root}/review-and-fix/references/reviewer.md`);
+    assert.match(reviewer, /Access.*snapshot.*mien exec <profile> --.*Unverified.*no fallback/i);
+  }
+});

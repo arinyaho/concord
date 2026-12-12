@@ -31,12 +31,13 @@ For a change, fix two commits now: the head, and the base, which is the merge ba
 
 Before independent review, reuse completed author critique for the same target snapshot, scope, and binding requirements. Otherwise run [`author-critique`](../author-critique/SKILL.md) in before-development mode for designs and tickets or self-review mode for changes. Fix confirmed gaps and pin any changed target, committing code fixes first.
 
-Give paths and commands wherever they exist. Text that exists only in your conversation, or in a tracker no command can print, is saved to a file among your working documents, and you give that path. Copy nothing else. Fill every row, and write "none" or "unavailable" where that is the truth. Pin revisions and snapshot mutable sources. Give the absolute installed paths of the [conformance](../check-conformance/references/procedure.md) and [compatibility](../check-cross-repo-compatibility/references/procedure.md) procedures. Mark the target as an authoritative requirement source only when the caller has established that role.
+Give paths and commands wherever they exist. Text that exists only in your conversation, or in a tracker no command can print, is saved to a file among your working documents, and you give that path. Copy nothing else. Fill all rows, using “none” or “unavailable” as needed. Pin revisions and snapshot mutable sources. Give the absolute installed paths of the [conformance](../check-conformance/references/procedure.md) and [compatibility](../check-cross-repo-compatibility/references/procedure.md) procedures. Only the caller can make the target authoritative.
 
 ```
 Target kind: <design document | ticket | change>
-Target: <path | ticket URL or the command that prints it | `git -C <repo> diff <base>...<head>`>
-Must satisfy: <design document: the ticket or brief it answers | ticket: the design it implements and its parent ticket | change: the ticket's acceptance criteria and plan, and the design document — as paths, URLs, or commands>
+Access: <user-specified mien profile and scope or none, never credentials>
+Target: <path | ticket URL or read command | `git -C <repo> diff <base>...<head>`>
+Must satisfy: <design: ticket or brief | ticket: design and parent ticket | change: ticket criteria, plan and design>
 Conformance procedure: <absolute installed path>
 Conformance scope (optional): <assigned criteria or sections, and any authority or precedence decisions with sources>
 Related repositories:
@@ -44,7 +45,7 @@ Related repositories:
 - <name> — unavailable (no local checkout)
 Compatibility procedure: <absolute installed path>
 Compatibility pairs: <contract, purpose, fixed or live selections, sources, or unresolved selections>
-Evidence: <test command, the commit it ran on, the result; or the code and measurements a document's claims rest on>
+Evidence: <command, commit, result or supporting code and measurements>
 Not done: <what you did not check or could not run>
 Focus (optional): <risks to examine first; the review still covers the whole target>
 ```
@@ -78,7 +79,8 @@ For a fixed `blocker` or `should-fix`, start a new reviewer as in step 3:
 
 ```
 Recheck. Do not repeat the broad review.
-Target: <as before, with the new head for a change>
+Target: <as before, with updated head>
+Access: <same profile and scope or none>
 Conformance procedure: <same absolute installed path>
 Conformance scope: <pinned requirements, affected conformance rows, and evidence for the new target>
 Compatibility procedure: <same absolute installed path>
