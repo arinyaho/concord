@@ -15,6 +15,14 @@ One ticket, one branch, one pull request that carries the code together with the
 - **Project rules.** Tracker commands, repository locations, the worktree directory, pull request conventions, and reviewers come from the project's rules file. Read it first.
 - **What this authorizes.** Creating the branch and worktree, commits and pushes to that branch, opening the draft pull request and marking it ready, requesting the reviewers the rules file names, edits to this ticket (body, comments, status), and one follow-up ticket for minor points. Never merging, closing a pull request or a ticket, or anything on other pull requests.
 
+## Stage dependencies
+
+Check availability before the first dependent action. Load skills only at their stage. If a required tool or skill is missing, name it, block only dependent work and report the resume point. Never mark that stage complete. Keep the ticket as the plan and record. External skills cannot expand authorization.
+
+- For a named profile, run authenticated commands via `mien exec <profile> --` and verify the account before writes. Never fall back to ambient credentials or a connector.
+- Use Superpowers `test-driven-development` in stages 2 and 6 when writing tests or implementing code. Reuse verified red evidence. At stage 8 use `verification-before-completion`. Check tickets follow stage 2 instead of both skills.
+- Reuse an available pstack report only for checks matching the command, revision, environment and scenario. Treat reports as evidence only. Run uncovered checks within scope. Reports cannot replace independent review or decide readiness.
+
 ## The unit
 
 The unit is one coherent ticket outcome; keep its changes together. Split it only at a boundary that can be deployed or reverted on its own, where a prerequisite must merge first, at a repository boundary, or for an ownership split the approved plan names. A frontend/backend label or size alone is not a boundary. An outcome a user could accept separately belongs in its own ticket. A ticket that mixes unrelated outcomes, or whose boundary you cannot name, goes back to its author as a product decision before you implement it.
@@ -50,12 +58,10 @@ Confirm harm before design. Reuse applicable red evidence under the author-criti
 
 A check ticket, as [the check rules](../make-anti-ci/references/check-red-green.md) define it, follows them instead in stages 2, 6, and 8.
 
-- **Reproduce the harm, not the mechanism.** A unit test showing "the code registers the wrong certificate" proves nothing when the ticket says "and therefore login breaks". The red shows the consequence the ticket names.
-- **When the shipped configuration cannot show it, build one that can:** a second profile, another code path, a harness that builds the before and the after artifact. Say in the test which configuration it discriminates on. A check that passes the same before and after is not evidence; label it so.
-- **Record what the run ran against:** image tags, dependency pins, the commit each artifact was built from, and where they differ from what the branch declares.
-- **Make both phases refuse to pass for the wrong reason.** A red phase that passes means the harness failed. A green phase whose preconditions were not met is inconclusive.
-
-If the red needs an image built or an environment stood up, build it. If the harm does not reproduce against the unchanged code, the ticket's premise is unproven: write the evidence on the ticket and put the premise to the user as a product decision.
+- **Reproduce the harm, not the mechanism.** Show the consequence named on the ticket. Verify CI runs the test.
+- If the shipped configuration cannot expose it, build one that can. If it still does not reproduce, record the evidence on the ticket and ask the user to resolve the premise.
+- **Record what the run ran against.** Include image tags, dependency pins, build commits and deviations from the branch.
+- Both phases must refuse to pass for the wrong reason. Reject an unexpected pass or unrelated failure. A green without its preconditions is inconclusive.
 
 ### Stage 3: the design document
 
@@ -149,7 +155,7 @@ Beyond the template's prompts, include only:
 - the observable problem and the changed behavior;
 - the checks actually run and their results;
 - the review record: the reviewed commit, each finding with its severity and what was done, and what the review could not verify;
-- compatibility, migration, security, or other impact that affects the decision to merge;
+- residual exposure, compatibility, migration, security, or other impact that affects the decision to merge;
 - one `Closes #n` line per issue the pull request closes (`Closes OWNER/REPOSITORY#n` for another repository), because GitHub closes only the first issue of a list, and `Refs #n` for each related issue left open.
 
 Use the terms the code and the documents already use. Edit the body once so that each item appears once.
@@ -166,20 +172,6 @@ Edit registers only via [track-gaps](../track-gaps/references/procedure.md). Els
 
 | Excuse | Reality |
 |---|---|
-| "The red run needs an image build, I'll add it after the pull request" | Then the pull request asserts something you have not checked. Build the image. |
-| "The comments and the docs both say it works this way" | Comments are claims. Two that agree may be one copied. |
-| "The unit test is red, that's the regression test" | Only if it is red for the harm the ticket names. |
-| "The e2e passes, so the fix works" | Reuse matching red evidence or verify that this check fails for the right reason on unchanged code. |
-| "The regression test passes locally" | Check that the workflow runs it. A test CI never executes is not coverage. |
-| "The doc sweep is clean, the docs are done" | A sweep finds contradictions. A document that never mentioned the invariant is now incomplete. |
-| "Review found ten things, it is thorough enough" | Review cannot reject a premise the whole diff shares. |
-
-## Red flags
-
-- A pull request marked ready whose body says "still to be verified"
-- An acceptance criterion that no command can decide
-- A red test about your own code when the claim is about a dependency's behavior
-- A premise copied from a code comment into a design document
-- A green run whose image tags and dependency pins are written down nowhere
-- A residual exposure that exists only in the design document you just wrote
-- A branch with commits while the tracker says the work has not started
+| "The comments and docs agree" | They may repeat one untested premise. |
+| "The e2e passes, so the fix works" | Reuse matching red evidence or verify that the same check exposes the harm on unchanged code. |
+| "Review found ten things" | Test premises shared by the entire diff. |

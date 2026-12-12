@@ -252,3 +252,14 @@ test('the codex exec fallback carries the flags an unattended run needs, and the
   assert.match(routing, /A worker's children are the reviewers `review-and-fix` starts, the Deep model that examines a design decision/);
 });
 
+
+test('ticket-to-pr scopes dependencies to the work and keeps evidence and authority separate', () => {
+  const rules = section(skill('ticket-to-pr'), '## Stage dependencies');
+  assert.match(rules, /named profile.*mien exec <profile> --.*never fall back/i);
+  assert.match(rules, /test-driven-development.*2 and 6/);
+  assert.match(rules, /8.*verification-before-completion/);
+  assert.match(rules, /check tickets.*stage 2 instead of both skills/i);
+  assert.match(rules, /missing.*block.*dependent work/i);
+  assert.match(rules, /pstack.*command.*revision.*environment.*scenario/);
+  assert.match(rules, /cannot replace independent review or decide readiness/);
+});
