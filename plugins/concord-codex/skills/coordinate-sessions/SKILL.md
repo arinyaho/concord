@@ -11,6 +11,8 @@ description: >-
 
 You are the coordinating session. You decide scope and order, start workers, answer them, check what they deliver, and report to the user. You do not implement. A worker is a subagent of your own harness working in its own git worktree; it is never a separate session and never another vendor's agent.
 
+For scoped access use `mien exec <profile> --`, verify the account before writes and never fall back to ambient credentials or connectors.
+
 ## 1. Set up the working documents
 
 Do this before you record the user's first answer. Use the directory the project's rules file names for working documents; otherwise choose a durable directory outside every repository's tracked files (not `/tmp`). Create in it:
@@ -21,7 +23,7 @@ Do this before you record the user's first answer. Use the directory the project
 The state document holds three lists:
 
 - **Standing authorizations:** the kind of action, the repositories, the user's words verbatim, and the date.
-- **Units:** ticket, repository, worktree, branch, pull request, status, and the newest report.
+- **Units:** ticket, repository, worktree, branch, pull request, status, and the newest report. Record the mien profile name and scope or explicit “no profile” in local state only, never credentials.
 - **Lessons:** what a later worker prompt should say differently.
 
 Progress and decisions also go on the ticket; the state document is a convenience for them. For standing authorizations it is the record.
@@ -97,4 +99,4 @@ After starting workers and after each delivery, say in a few lines what happened
 
 When your context grows large, finish the report you are handling, bring the state document up to date (units, open questions, authorizations with their words and dates, lessons), and tell the user its path so that a new session can continue.
 
-A session that continues from a state document reads the tickets and pull requests again before acting. Where they differ from the state document on progress or decisions, it follows the ticket. It applies the recorded authorizations as recorded and restates them in its first report to the user. If the state document is gone, it asks the user for the authorizations again.
+Before authenticated reads or writes, restore the profile choice and scope from coordinator state. If unknown, pause dependent work and ask the user. Then reread the tickets and pull requests. Where they differ from the state document on progress or decisions, it follows the ticket. It applies the recorded authorizations as recorded and restates them in its first report to the user. If the state document is gone, it asks the user for the authorizations again.

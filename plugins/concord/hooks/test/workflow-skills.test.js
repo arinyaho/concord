@@ -290,3 +290,18 @@ test('standalone successors recover account scope before reading private tracker
     assert.match(resume, /ticket and PR.*cannot authorize/i);
   }
 });
+
+test('coordinators and fresh reviewers retain scoped access before private reads', () => {
+  for (const plugin of ['concord', 'concord-codex']) {
+    const root = `plugins/${plugin}/skills`;
+    const coord = read(`${root}/coordinate-sessions/SKILL.md`);
+    assert.match(section(coord, '## 1. Set up the working documents'), /mien profile.*scope.*no profile.*never credentials/i);
+    assert.match(section(coord, '## 7. Hand over'), /before authenticated reads.*profile.*unknown.*ask the user/i);
+    const review = read(`${root}/review-and-fix/SKILL.md`);
+    for (const heading of ['## 2. Write the review request', '## 5. Recheck']) {
+      assert.match(section(review, heading), /^Access: .*profile.*scope/m);
+    }
+    const reviewer = read(`${root}/review-and-fix/references/reviewer.md`);
+    assert.match(reviewer, /Access.*snapshot.*mien exec <profile> --.*Unverified.*no fallback/i);
+  }
+});
