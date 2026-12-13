@@ -339,3 +339,12 @@ test('initiative planning consumes existing inputs without adding a checkpoint o
   assert.match(section(text, '## 7. Run the units'), /profile.*scope.*ticket-to-pr.*worker/i);
   assert.match(section(text, '## 8. Carry the pull requests'), /profile.*scope.*pr-to-merge/i);
 });
+
+test('coordination reuses partitions without racing workers or accepting stale reports', () => {
+  const text = skill('coordinate-sessions');
+  const dispatch = section(text, '## 3. Start a worker');
+  assert.match(dispatch, /pstack.*swarm.*dispatching-parallel-agents.*approved units/i);
+  assert.match(dispatch, /active owner.*never.*second/i);
+  assert.match(dispatch, /worker.*local context.*missing or stale/i);
+  assert.match(section(text, '## 5. Check a `done` report'), /ticket-to-pr.*no-comments.*base.*head.*scope/);
+});

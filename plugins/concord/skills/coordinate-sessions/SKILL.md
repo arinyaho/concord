@@ -37,6 +37,8 @@ Progress and decisions also go on the ticket; the state document is a convenienc
 
 ## 3. Start a worker
 
+Map existing pstack `swarm` or Superpowers `dispatching-parallel-agents` partitions to approved units. Check ownership and dependencies first. Wait for an active owner to finish or hand off. Never launch a second dispatcher or race writers.
+
 Start one subagent per unit, in the background, in its own worktree created as the project's rules file says. Run units in parallel only when their file sets are disjoint and neither can change the other's contract; otherwise order them.
 
 - Where the `implementer` agent definition is available (Claude Code: agent type `concord:implementer`), start it. Otherwise begin the prompt with the content of `references/worker.md` next to this file.
@@ -54,7 +56,7 @@ The prompt contains, in this order:
 7. The path of the project's rules file. Repository rules stay there, not in the prompt.
 8. For a successor: the path of the report it resumes from, and your answer when it resumes from a `question`.
 
-Record the unit in the state document.
+Record the unit in the state document. Each worker reuses current instructions in its local context and loads only missing or stale ones.
 
 ## 4. Handle a report
 
@@ -80,6 +82,7 @@ Check each claim yourself, once:
 - CI passed on that head: read the check runs for the head SHA, not for the branch.
 - Each acceptance criterion has the evidence the report names, and the evidence is in the diff or the test output.
 - The review record is on the ticket and in the pull request body, and no `blocker` is open. Check a finding the worker called minor against the code.
+- For `ticket-to-pr` code changes, verify a successful `/no-comments` result matching the final base as `review-and-fix` defines it, head and scope.
 - A bug fix has a test that failed before the fix.
 
 When all pass, update the state document and tick the unit on the parent ticket's checklist.
