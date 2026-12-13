@@ -305,3 +305,20 @@ test('coordinators and fresh reviewers retain scoped access before private reads
     assert.match(reviewer, /Access.*snapshot.*mien exec <profile> --.*Unverified.*no fallback/i);
   }
 });
+
+test('code reviews require a scoped pstack pass before readiness in both packages', () => {
+  for (const plugin of ['concord', 'concord-codex']) {
+    const root = `plugins/${plugin}/skills`;
+    const review = read(`${root}/review-and-fix/SKILL.md`);
+    const pass = section(review, '## 6. Record');
+    assert.match(pass, /code changes only.*caller.*pstack.*`\/no-comments` on changed lines in the pinned `base\.\.\.head` diff in an isolated copy/i);
+    assert.match(pass, /three-stage.*after pstack code review/i);
+    assert.match(pass, /reuse.*successful.*base.*head.*scope/i);
+    assert.match(pass, /fixes.*steps 4–5.*remaining rechecks/i);
+    assert.match(pass, /missing.*failed.*pending.*blocker/i);
+    const delivery = read(`${root}/ticket-to-pr/SKILL.md`);
+    assert.match(delivery, /before ready.*\/no-comments.*final.*head/i);
+    const routing = read(`${root}/initiative-to-prs/references/model-routing.md`);
+    assert.match(routing, /Comment Sicko.*isolated copy.*Only the worker edits its branch/);
+  }
+});
