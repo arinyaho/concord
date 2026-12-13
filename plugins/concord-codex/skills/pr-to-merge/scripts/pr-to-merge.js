@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const { spawn, spawnSync } = require('node:child_process');
 const runtime = require('../../../runtime/watcher');
 const confined = require('../../../runtime/confined-agent');
@@ -119,6 +120,11 @@ function addEntry(list, entry) {
   // Any invocation lifts the daily session cap.
   if (old && authorizedAt(old.authorized) > authorizedAt(entry.authorized)) merged = { ...old, noMerge: old.noMerge || entry.noMerge, invoked: entry.invoked };
   else if (old) {
+    const partial = !entry.whole && (old.whole || old.numbers.some((n) => !entry.numbers.includes(n)));
+    const shared = ['authorized', 'self', 'noMerge', 'checkout', 'automated', 'automatedPaths', 'reviewers', 'reviewerBots', 'blockedLabel', 'model'];
+    if (partial && shared.some((key) => !isDeepStrictEqual(old[key], entry[key]))) {
+      usage('changing shared watch settings requires authorization for all watched targets');
+    }
     merged.whole = old.whole || entry.whole;
     merged.numbers = merged.whole ? [] : [...new Set([...old.numbers, ...entry.numbers])].sort((a, b) => a - b);
     merged.confirm = old.confirm || entry.confirm;

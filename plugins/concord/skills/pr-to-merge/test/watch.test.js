@@ -212,3 +212,21 @@ for (const harness of ['claude', 'codex']) {
     assert.doesNotMatch(sessionStart(harness, home), /^\{/, 'an empty watch list needs no watcher');
   });
 }
+
+test('partial watch additions cannot change authority for unlisted PRs', () => {
+  const watch = (target, ...args) => entryFromArgs([target, '--harness', 'claude', '--self', 'octocat', '--authorized', TODAY, ...args]);
+  const next = watch('acme/app#2');
+  for (const old of [
+    watch('acme/app#1', '--no-merge'),
+    watch('acme/app', '--no-merge'),
+    { ...watch('acme/app#1'), authorized: day(-1) },
+    watch('acme/app#1', '--reviewer', 'alice'),
+  ]) {
+    const list = listOf(old);
+    const before = structuredClone(list);
+    assert.throws(() => addEntry(list, next), /all watched targets/);
+    assert.deepEqual(list, before);
+  }
+  const list = listOf(watch('acme/app#1', '--no-merge'));
+  assert.equal(addEntry(list, watch('acme/app#1', 'acme/app#2')).noMerge, false);
+});
