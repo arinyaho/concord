@@ -82,7 +82,7 @@ Pin inputs and run `review-and-fix`. It runs author critique on the current patc
 
 Use the stage-2 run and author critique to test shared premises. Run the affected path when sources disagree.
 
-If the review cannot run, write "review not run" and why on the ticket and in the pull request body, and continue.
+If the review cannot run, write "review not run" and why on the ticket and in the pull request body, and continue. A missing code review keeps the PR in draft.
 
 ### Stage 8: final evidence
 
@@ -94,7 +94,7 @@ Attach final-head evidence to the same acceptance criteria, also after a CI fix.
 2. Sweep the docs, commit and push edits, then write the PR body.
 3. Put the pull request link on the ticket and read it back.
 4. Wait for CI on the head once. If the change caused a failure, fix it, push, and wait again, at most twice. After a CI fix, run the stage 8 check again on the new head and use targeted author critique. If it changed covered code, run a recheck for it if that review has one of its two left. Otherwise record that no independent recheck ran. A persistent or external CI failure keeps the PR draft. Record why on the ticket, in the body, and in your report.
-5. Before ready for code changes, require step 6 of `review-and-fix` (pstack `/no-comments`) on the final base and head, including after CI fixes. If it changes the head, push and refresh stage 8 and CI within existing limits. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence of fulfillment on the ticket or in the body. Require current-head runtime evidence. A binding design mismatch or required incompatibility is a blocker. Unverified pairs required for the unit also keep it in draft. Otherwise it stays a draft and both records list what is open.
+5. Before ready for code changes, require step 6 of `review-and-fix` (pstack `/interrogate` then `/no-comments`) on the final base and head, including after CI fixes. If it changes the head, push and refresh stage 8 and CI within existing limits. Mark the pull request ready when all three hold: no `blocker` finding is open, CI passed on the head, and every acceptance criterion has its evidence of fulfillment on the ticket or in the body. Require current-head runtime evidence. A binding design mismatch or required incompatibility is a blocker. Unverified pairs required for the unit also keep it in draft. Otherwise it stays a draft and both records list what is open.
 
 Do not merge. `pr-to-merge` carries the pull request from here, under the user's merge authorization.
 

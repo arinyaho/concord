@@ -2,14 +2,14 @@
 name: review-and-fix
 description: >-
   Use when a design document, a ticket, or a change (a branch or your own pull request) should get one independent
-  review and have its findings fixed — "review this design", "이 티켓 리뷰해줘", "review and fix this branch",
+  review and fixes, with pstack interrogate and no-comments for code — "review this design", "이 티켓 리뷰해줘", "review and fix this branch",
   and as the review stage of ticket-to-pr. Do NOT use for someone else's pull request (use review-until-approve)
   or to answer reviews other people left on your pull request (use pr-to-merge).
 ---
 
 # Review and fix
 
-You verify and fix findings. Use fresh reviewers for review and rechecks.
+Use fresh reviewers for review and rechecks.
 
 Nothing here ends your run. Retry an absent or empty review once, then record "review not run" and continue.
 
@@ -21,9 +21,9 @@ Invoking this skill authorizes: fixes in the target, commits on your own branch,
 
 | You were given | Target kind |
 |---|---|
-| A path to a design or specification document | Design document |
+| Design or specification path | Design document |
 | A ticket URL or key | Ticket |
-| A branch, a pull request of your own, or nothing (the current branch) | Change |
+| Branch, own PR or current branch by default | Change |
 
 Fetch and pin the change head and the base, which is the merge base of the head with the branch the pull request targets or will target. Use hashes.
 
@@ -50,7 +50,7 @@ Not done: <what you did not check or could not run>
 Focus (optional): <risks to examine first; the review still covers the whole target>
 ```
 
-Find related repositories in project rules, submodules, manifests, and the ticket. Omit your reasoning, conversation, and opinion.
+Check rules, submodules, manifests and ticket for related repositories. Omit opinions and chat.
 
 ## 3. Start the reviewer
 
@@ -65,9 +65,9 @@ Collect **Findings**, **Unverified** and **Covered**.
 
 ## 4. Verify and fix
 
-1. Check each finding against the code or the documents before acting on it. Reject a wrong finding and keep the evidence for the record.
+1. Check each finding against the code or the documents before acting on it. Keep evidence for rejections.
 2. Fix every accepted `blocker` and `should-fix`. For a change, commit the fixes in ordinary commits.
-3. Fix a `minor` when the fix is small. Collect the other minors into one follow-up ticket in the project's tracker, or return them when the caller asked for the outcome to be returned.
+3. Fix small `minor` points. Group others in one follow-up ticket in the project's tracker or return them as requested.
 
 If a finding or source conflict requires changing the acceptance criteria, scope, or design, give the user options and your recommendation. Continue independent work.
 
@@ -87,7 +87,7 @@ Compatibility procedure: <same absolute installed path>
 Compatibility pairs: <affected pairs, updated selections and evidence>
 Findings and decisions:
 - <finding> — <fixed in <commit> | rejected because <evidence> | moved to <follow-up ticket>>
-Check: whether each fix resolves its finding, and whether a fix introduced a defect in the lines it touched.
+Check: resolution and regressions in touched lines.
 ```
 
 - The recheck reports a `blocker`: fix it and run one more recheck. After the second recheck, stop rechecking with independent reviewers.
@@ -99,11 +99,14 @@ If a later base merge changes covered lines, recheck those lines in the same for
 
 Before recording, refresh compatibility rows with the procedure even when no reviewer recheck ran. Apply steps 4–5 to new findings using remaining rechecks and refresh fixed rows.
 
-For code changes only, the caller runs pstack `/no-comments` on changed lines in the pinned `base...head` diff in an isolated copy. Exclude tickets, designs and docs-only changes. In three-stage reviews defer this pass to the caller’s third stage after pstack code review. Reuse only a successful result matching base, head and scope.
+For code changes only, the caller runs these pstack skills after Concord fixes and rechecks. A skipped Concord review blocks code readiness. Exclude tickets, designs and docs-only changes. Even for explicit three-stage requests, run each stage once per snapshot. Use installed instructions and approval rules within existing authority.
 
-Use the installed skill and its approval rules within existing authority. Inspect its diff and apply accepted fixes on the target through steps 4–5 within remaining rechecks. Commit, retest, refresh affected reports and check the new head. Record the checked revisions, deletions, flags and outcomes. A missing, failed or pending pass is a `blocker` until resolved. Report the reason and resume point. Clear only this blocker on success.
+1. Run `/interrogate` on the pinned diff in isolated copies. Reproduce reported failures safely. Record command, expected and actual output. Reject unsupported claims. Only the caller fixes verified findings.
+2. Run `/no-comments` on changed lines in the pinned `base...head` diff in an isolated copy. Inspect edits and record deletions and flags.
 
-- **Ticket:** record target, revisions, author critique, findings by severity, actions, rejection evidence, fixes without recheck, unverified items and both reports or links. Use the owning ticket for designs.
+Before advancing, handle accepted fixes through steps 4–5 within remaining rechecks, commit, retest and refresh evidence. Reuse only successful results matching stage, base, head, scope and intent. If base or head changes, refresh both passes in order. If fixes stop converging, leave the pass pending. A missing, failed or pending pass is a `blocker`. Stop the sequence, record why and where to resume. Clear only that blocker on success.
+
+- **Ticket:** record target, stage results and revisions, author critique, findings by severity, actions, rejection evidence, fixes without recheck, unverified items and both reports or links. Use the owning ticket for designs.
 - **Pull request body**, when present, gets the same summary.
 
 Return both records instead of posting when requested. Nothing else is stored.
@@ -114,4 +117,4 @@ For open blockers, keep the pull request a draft or withhold ticket/design appro
 
 - It does not run the test suite as a gate. Run required checks yourself.
 - It does not decide whether a pull request may merge.
-- It does not start a second broad review. Run one only when the user or a coordinating session asks, with a new reviewer and the same request.
+- Repeat broad Concord review only on request, with a fresh reviewer and the same brief.

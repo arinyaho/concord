@@ -306,19 +306,29 @@ test('coordinators and fresh reviewers retain scoped access before private reads
   }
 });
 
-test('code reviews require a scoped pstack pass before readiness in both packages', () => {
+test('code reviews require ordered pstack passes before readiness in both packages', () => {
   for (const plugin of ['concord', 'concord-codex']) {
     const root = `plugins/${plugin}/skills`;
     const review = read(`${root}/review-and-fix/SKILL.md`);
     const pass = section(review, '## 6. Record');
-    assert.match(pass, /code changes only.*caller.*pstack.*`\/no-comments` on changed lines in the pinned `base\.\.\.head` diff in an isolated copy/i);
-    assert.match(pass, /three-stage.*after pstack code review/i);
-    assert.match(pass, /reuse.*successful.*base.*head.*scope/i);
+    assert.match(pass, /code changes only.*caller.*pstack/i);
+    assert.match(pass, /exclude tickets, designs and docs-only changes/i);
+    assert.match(pass, /three-stage.*once/i);
+    assert.match(pass, /skipped Concord review blocks code readiness/i);
+    assert.match(pass, /1\. .*`\/interrogate`.*reproduce.*command.*expected.*actual/i);
+    assert.match(pass, /2\. .*`\/no-comments` on changed lines in the pinned `base\.\.\.head` diff in an isolated copy/i);
+    assert.ok(pass.indexOf('`/interrogate`') < pass.indexOf('`/no-comments`'));
+    assert.match(pass, /before advancing.*retest/i);
+    assert.match(pass, /head changes.*both.*order/i);
+    assert.match(pass, /reuse.*successful.*stage.*base.*head.*scope.*intent/i);
     assert.match(pass, /fixes.*steps 4–5.*remaining rechecks/i);
     assert.match(pass, /missing.*failed.*pending.*blocker/i);
     const delivery = read(`${root}/ticket-to-pr/SKILL.md`);
-    assert.match(delivery, /before ready.*\/no-comments.*final.*head/i);
+    assert.match(delivery, /before ready.*\/interrogate.*\/no-comments.*final.*head/i);
     const routing = read(`${root}/initiative-to-prs/references/model-routing.md`);
+    assert.match(routing, /interrogate.*direct children.*No child starts children/);
+    const worker = read(`${root}/coordinate-sessions/references/worker.md`);
+    assert.match(worker, /interrogate.*no-comments.*base.*head.*scope/);
     assert.match(routing, /Comment Sicko.*isolated copy.*Only the worker edits its branch/);
   }
 });
@@ -346,5 +356,5 @@ test('coordination reuses partitions without racing workers or accepting stale r
   assert.match(dispatch, /pstack.*swarm.*dispatching-parallel-agents.*approved units/i);
   assert.match(dispatch, /active owner.*never.*second/i);
   assert.match(dispatch, /worker.*local context.*missing or stale/i);
-  assert.match(section(text, '## 5. Check a `done` report'), /ticket-to-pr.*no-comments.*base.*head.*scope/);
+  assert.match(section(text, '## 5. Check a `done` report'), /ticket-to-pr.*interrogate.*no-comments.*base.*head.*scope/);
 });
