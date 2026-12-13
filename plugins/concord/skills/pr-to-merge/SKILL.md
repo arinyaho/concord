@@ -21,7 +21,7 @@ You add and remove no labels, file no issues, push to no branch but those of the
 
 For a named profile prefix every scoped GitHub and watcher command with `mien exec <profile> --`. Verify `gh api user --jq .login` under that profile before registration and use that login for `--self`. A running watcher retains its original credentials. On account mismatch stop dependent actions for that repository and report it. Never switch the shared login or fall back to another account.
 
-Before every `watch add`, run `watch status` for the same harness and relay its notices. Entries show intended logins, not the running process’s identity. For a named profile, if an entry uses a different login, falls outside the profile’s authorized scope, or a running watcher’s profile cannot be verified, do not register. Report the conflict without removing existing watches.
+Before every `watch add`, run `watch status` for the same harness and relay its notices. Ignore expired entries after their displayed UTC end date. Entries show intended logins, not the running process’s identity. For a named profile, if an active entry uses a different login, falls outside the profile’s authorized scope, or a running watcher’s profile cannot be verified, do not register. Report the conflict without removing existing watches.
 
 A repository shares one watch entry. Before `watch add`, check task authorization for all watched targets affected by the request, including any existing whole-repository watch. A partial addition must match the active entry’s date and settings. Expired entries do not carry over. If registration would expand authority beyond the request, report the conflict and leave the watch unchanged. Never add extra targets merely to bypass a rejection.
 

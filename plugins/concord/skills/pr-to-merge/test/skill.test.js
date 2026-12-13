@@ -61,7 +61,7 @@ test('named profiles cover watcher commands and pstack cannot start a competing 
   assert.match(skill, /mien exec <profile> --.*gh api user.*--self/);
   assert.match(skill, /--checkout.*detached.*fetch.*push.*omit .*--checkout/i);
   assert.match(skill, /watch add.*task authorization.*all watched targets/i);
-  assert.match(skill, /before.*watch add.*watch status.*different.*do not register/i);
+  assert.match(skill, /before.*watch add.*watch status.*expired entries.*active entry.*different.*do not register/i);
   assert.match(skill, /watcher not started.*terminal.*mien exec <profile> --/);
   assert.match(skill, /running watcher.*credentials.*account mismatch.*stop/i);
   assert.match(skill, /pstack.*babysit.*never.*second watcher/i);
