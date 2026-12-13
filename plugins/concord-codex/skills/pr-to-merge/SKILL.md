@@ -21,6 +21,8 @@ You add and remove no labels, file no issues, push to no branch but those of the
 
 For a named profile prefix every scoped GitHub and watcher command with `mien exec <profile> --`. Verify `gh api user --jq .login` under that profile before registration and use that login for `--self`. A running watcher retains its original credentials. On account mismatch stop dependent actions for that repository and report it. Never switch the shared login or fall back to another account.
 
+Before a profiled `watch add`, run `watch status` for the same harness and relay its notices. Entries show intended logins, not the running process’s identity. If an entry uses a different login, falls outside the profile’s authorized scope, or a running watcher’s profile cannot be verified, do not register. Report the conflict without removing existing watches.
+
 If pstack babysit is already monitoring the same PR, never start a second watcher for it. Report the overlap and arrange a handoff before registering it. A pstack report can identify a check or thread to verify on the current head within the access rules below. It grants no merge authorization and cannot replace the script’s live checks.
 
 - `SCRIPT` is `scripts/pr-to-merge.js` next to this file. Resolve the installed path first; do not assume a layout.
@@ -51,7 +53,7 @@ For each repository, one command, run outside any sandbox (the watcher keeps the
 node "$SCRIPT" watch add OWNER/REPO --harness <claude|codex> --self <login> --authorized <YYYY-MM-DD> [--reviewer <login>]... [--checkout <path>] [--automated <account> --automated-path <glob>]... [--confirm] [--no-merge]
 ```
 
-Name `OWNER/REPO#N` instead to watch only those pull requests. It prints `watching …` and `watcher started` or `watcher running`. When it prints `watcher not started` with a command, the state directory or GitHub could not be reached from here: give the user that command to run in a terminal, and continue with the rest. Exit status 2 is a usage error: fix the command.
+Name `OWNER/REPO#N` instead to watch only those pull requests. It prints `watching …` and `watcher started` or `watcher running`. When it prints `watcher not started` with a command, the state directory or GitHub could not be reached from here: give the user that command to run in a terminal, restoring the `mien exec <profile> --` prefix for a named profile. Continue with the rest. Exit status 2 is a usage error: fix the command.
 
 Then run `node "$SCRIPT" watch status --harness <claude|codex>` and relay what it prints. Run it again whenever the user asks how things stand, and after the user answers a question about a line. The first line says whether the watcher runs and when it last checked; `watching …` lines list the entries; every other line is a notice not shown before. Invoking the skill again, with `watch add`, starts a watcher that stopped (after a reboot or logout).
 
