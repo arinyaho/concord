@@ -82,7 +82,7 @@ Check each claim yourself, once:
 - CI passed on that head: read the check runs for the head SHA, not for the branch.
 - Each acceptance criterion has the evidence the report names, and the evidence is in the diff or the test output.
 - The review record is on the ticket and in the pull request body, and no `blocker` is open. Check a finding the worker called minor against the code.
-- For `ticket-to-pr` code changes, verify successful `/interrogate` and `/no-comments` results matching the final base as `review-and-fix` defines it, head, scope and intent (current requirements).
+- For `ticket-to-pr` code changes, verify completed Concord review and successful `/interrogate` and `/no-comments` results matching the final base as `review-and-fix` defines it, head, scope and intent (current requirements).
 - A bug fix has a test that failed before the fix.
 
 When all pass, update the state document and tick the unit on the parent ticket's checklist.
