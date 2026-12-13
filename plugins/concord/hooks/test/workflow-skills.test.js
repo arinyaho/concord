@@ -322,3 +322,11 @@ test('code reviews require a scoped pstack pass before readiness in both package
     assert.match(routing, /Comment Sicko.*isolated copy.*Only the worker edits its branch/);
   }
 });
+
+test('author critique reuses verified pstack observations without launching another panel', () => {
+  const evidence = section(skill('author-critique'), '## Reuse review evidence');
+  assert.match(evidence, /pstack.*interrogate.*no-comments.*original evidence/i);
+  assert.match(evidence, /suppression.*rule.*consequence/i);
+  assert.match(evidence, /do not.*launch.*panel/i);
+  assert.match(evidence, /fresh checks on the changed boundary/);
+});
