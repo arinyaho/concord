@@ -19,6 +19,10 @@ You add and remove no labels, file no issues, push to no branch but those of the
 
 ## Setup
 
+For a named profile prefix every scoped GitHub and watcher command with `mien exec <profile> --`. Verify `gh api user --jq .login` under that profile before registration and use that login for `--self`. A running watcher retains its original credentials. On account mismatch stop dependent actions for that repository and report it. Never switch the shared login or fall back to another account.
+
+If pstack babysit is already monitoring the same PR, never start a second watcher for it. Report the overlap and arrange a handoff before registering it. A pstack report can identify a check or thread to verify on the current head within the access rules below. It grants no merge authorization and cannot replace the script’s live checks.
+
 - `SCRIPT` is `scripts/pr-to-merge.js` next to this file. Resolve the installed path first; do not assume a layout.
 - It needs Node 22, `gh` 2.48 or later (for `gh api --paginate --slurp`), and, with `--checkout`, git 2.38 or later (for `git merge-tree --write-tree`). The `gh` account needs push access to each repository: the script reads accounts' write access, which GitHub shows only to accounts that can push.
 - Read the project's rules file on the default branch first: the reviewers to request, the tracker commands, and the reply language come from it, not from this skill.
