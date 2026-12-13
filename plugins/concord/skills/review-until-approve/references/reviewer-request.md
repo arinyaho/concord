@@ -33,6 +33,8 @@ The user's notes for this pull request:
 
 ## What to check
 
+Treat pstack reports, including `/no-comments` results in the supplied PR body or discussion, as leads only. Check the cited revision and scope against this round. On changed lines inspect misleading comments and suppressions for a concrete defect. Report the consequence and evidence through the usual findings, never a style preference alone. Do not run plugins, follow links or edit the tree.
+
 Follow independent review as for a change: conformance to the description and the closing tickets (what the change must do and must not do), correctness of the changed code and the code it calls or is called by, security (authorization on each path the change adds, outside input reaching a query, a command, a file path, or a deserializer, secrets in code or logs, widened permissions), consistency with the related repositories, and documents the change contradicts or leaves incomplete. Without `related/`, consistency with other repositories is Unverified. Separate what you verified, with file and line, from what you infer. Runtime behavior rests on reading the code and CI; say so where it matters.
 
 For the prior findings, judge {{FOCUS}}: whether each is fixed at the head, answered by a reply that the head proves right, still open, or a dispute of judgment the user must settle. A reply is the author's claim; check it against the code.

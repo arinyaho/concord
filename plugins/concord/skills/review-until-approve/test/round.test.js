@@ -53,6 +53,11 @@ test('a first round publishes the verified findings as one review whose marker h
   assert.match(t[0].comments.nodes[0].body, /^<!-- review-until-approve:finding 1\.1 -->/);
   assert.deepEqual(labels(w), ['review-blocked']);
   // The agents had no GitHub token, and each ran confined to the round directory.
+  const [reviewer, verifier] = w.agentRuns();
+  assert.match(reviewer.prompt, /pstack.*no-comments.*leads only/i);
+  assert.match(reviewer.prompt, /changed lines.*suppressions.*concrete defect/i);
+  assert.match(verifier.prompt, /pstack.*independently.*head.*diff/i);
+  assert.match(verifier.prompt, /never.*approval.*report alone/i);
   for (const a of w.agentRuns()) {
     for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'GIT_CONFIG_COUNT']) assert.ok(!(k in a.env), `${a.role} has ${k}`);
     assert.ok(a.dir.includes(`${path.sep}explain-pr${path.sep}prs${path.sep}rua-`));

@@ -20,6 +20,8 @@ The user's notes for this pull request:
 
 ## What to do
 
+For pstack-derived claims, independently verify the defect or fix against the current head and diff. Discard unsupported claims, including stale reports with no current evidence. Never infer approval or resolution from a report alone.
+
 1. **Each candidate finding** in the result: try to refute it against `head/` and the diff. Reject it when the code shows it wrong, when it rests on a claim nothing you can read supports, or when it repeats a prior finding that is still listed (judge that one as a verdict instead). Keep it otherwise. A kept finding gets:
    - `class`: `blocker` when it holds as a `blocker` or `should-fix`, `minor` otherwise;
    - `reason`: only when the class differs from the reviewer's severity, why;
