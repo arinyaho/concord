@@ -58,7 +58,7 @@ test('watch add with the same or an earlier date does not extend an entry; a lat
   addEntry(c, entry('--authorized', TODAY, '--confirm', '--no-merge'));
   addEntry(c, { ...entry('--authorized', TODAY), authorized: day(-6) });
   assert.deepEqual([c.entries['acme/app'].confirm, c.entries['acme/app'].noMerge, c.entries['acme/app'].authorized], [true, true, TODAY]);
-  addEntry(c, { ...entryFromArgs(['acme/app#3', '--harness', 'claude', '--self', 'octocat', '--automated', 'x[bot]', '--automated-path', '**', '--authorized', TODAY]), authorized: day(-6) });
+  assert.throws(() => addEntry(c, { ...entryFromArgs(['acme/app#3', '--harness', 'claude', '--self', 'octocat', '--automated', 'x[bot]', '--automated-path', '**', '--authorized', TODAY]), authorized: day(-6) }), /all watched targets/);
   assert.deepEqual([c.entries['acme/app'].automated, c.entries['acme/app'].whole], [[], true], 'older words change nothing else');
   addEntry(c, entry('--authorized', TODAY));
   assert.deepEqual([c.entries['acme/app'].confirm, c.entries['acme/app'].noMerge], [true, false], 'words of the same date can authorize merging');
@@ -229,4 +229,15 @@ test('partial watch additions cannot change authority for unlisted PRs', () => {
   }
   const list = listOf(watch('acme/app#1', '--no-merge'));
   assert.equal(addEntry(list, watch('acme/app#1', 'acme/app#2')).noMerge, false);
+});
+
+test('partial requests cannot impose restrictions on other active PRs or revive expired watches', () => {
+  const first = { ...entry('--authorized', TODAY), whole: false, numbers: [1] };
+  const second = { ...first, numbers: [2] };
+  const list = listOf(first);
+  assert.throws(() => addEntry(list, { ...second, authorized: day(-1), noMerge: true }), /all watched targets/);
+  assert.throws(() => addEntry(list, { ...second, confirm: true }), /all watched targets/);
+  assert.deepEqual(list.entries['acme/app'], first);
+  const stale = listOf({ ...first, authorized: day(-9), confirmations: { 1: [] } });
+  assert.deepEqual(addEntry(stale, second), second);
 });

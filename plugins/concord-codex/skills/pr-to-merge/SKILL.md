@@ -23,7 +23,7 @@ For a named profile prefix every scoped GitHub and watcher command with `mien ex
 
 Before every `watch add`, run `watch status` for the same harness and relay its notices. Entries show intended logins, not the running process’s identity. For a named profile, if an entry uses a different login, falls outside the profile’s authorized scope, or a running watcher’s profile cannot be verified, do not register. Report the conflict without removing existing watches.
 
-A repository shares one watch entry. Before `watch add`, check task authorization for all watched targets affected by the request, including any existing whole-repository watch. A partial addition cannot renew the shared date or enable merging for other targets. If registration would expand authority beyond the request, report the conflict and leave the watch unchanged. Never add extra targets merely to bypass a rejection.
+A repository shares one watch entry. Before `watch add`, check task authorization for all watched targets affected by the request, including any existing whole-repository watch. A partial addition must match the active entry’s date and settings. Expired entries do not carry over. If registration would expand authority beyond the request, report the conflict and leave the watch unchanged. Never add extra targets merely to bypass a rejection.
 
 If pstack babysit is already monitoring the same PR, never start a second watcher for it. Report the overlap and arrange a handoff before registering it. A pstack report can identify a check or thread to verify on the current head within the access rules below. It grants no merge authorization and cannot replace the script’s live checks.
 

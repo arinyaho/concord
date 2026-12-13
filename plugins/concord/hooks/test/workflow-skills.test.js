@@ -321,7 +321,7 @@ test('code reviews require ordered pstack passes before readiness in both packag
     assert.match(pass, /before advancing.*retest/i);
     assert.match(pass, /head changes.*both.*order/i);
     assert.match(pass, /reuse.*successful.*stage.*base.*head.*scope.*intent/i);
-    assert.match(pass, /record.*pinned intent/i);
+    assert.match(pass, /record.*each stage.*result, base, head, scope and pinned intent/i);
     assert.match(pass, /fixes.*steps 4–5.*remaining rechecks/i);
     assert.match(pass, /missing.*failed.*pending.*blocker/i);
     const delivery = read(`${root}/ticket-to-pr/SKILL.md`);
