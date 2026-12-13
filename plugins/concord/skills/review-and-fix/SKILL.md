@@ -106,7 +106,7 @@ For code changes only, the caller runs these pstack skills after Concord fixes a
 
 Before advancing, handle accepted fixes through steps 4–5 within remaining rechecks, commit, retest and refresh evidence. Reuse only successful results matching stage, base, head, scope and intent. If base or head changes, refresh both passes in order. If fixes stop converging, leave the pass pending. A missing, failed or pending pass is a `blocker`. Stop the sequence, record why and where to resume. Clear only that blocker on success.
 
-- **Ticket:** record target, stage results and revisions, author critique, findings by severity, actions, rejection evidence, fixes without recheck, unverified items and both reports or links. Use the owning ticket for designs.
+- **Ticket:** record target, pinned intent, stage results and revisions, author critique, findings by severity, actions, rejection evidence, fixes without recheck, unverified items and both reports or links. Use the owning ticket for designs.
 - **Pull request body**, when present, gets the same summary.
 
 Return both records instead of posting when requested. Nothing else is stored.
