@@ -19,6 +19,8 @@ Read [references/model-routing.md](references/model-routing.md) and [references/
 
 ## 1. Find the ground
 
+For a named profile use `mien exec <profile> --` for scoped access. Verify identity before writes. On mismatch or missing access, pause dependent work with no fallback.
+
 Read the project's rules file. Find the brief, the tracker, the repositories and their base branches, where design documents live, and the commands that validate a change. Take the answer when the workspace gives one; ask only when several destinations remain plausible.
 
 ## 2. Gather evidence
@@ -40,6 +42,8 @@ Keep these classes apart in what you write:
 
 ## 3. Write the design
 
+Reuse Superpowers `brainstorming` decisions that still match the brief and code. For gaps compare options and costs using its guidance when available. Record unresolved tradeoffs for the existing checkpoint. Keep one design.
+
 Write the design document under `docs/`, on a design branch in its own worktree of the repository that owns it: the behavior the initiative commits to, the decisions with what each costs, the alternatives rejected, and the residual exposure. Run the decisions `model-routing.md` names through a Deep model first.
 
 Before committing, run [`author-critique`](../author-critique/SKILL.md) in before-development mode on the draft and the unchanged implementation. Check assumptions that span proposed units, including actual consumers, existing data and deployment combinations, and how to verify the combined result. Repair confirmed gaps within the brief. Carry the discriminating checks and their evidence into the proposed tickets and bring binding product choices to the existing checkpoint. Commit the draft locally and do not push yet.
@@ -49,6 +53,8 @@ Review it with `review-and-fix` (target: the document; must satisfy: the brief, 
 If current behavior already satisfies the objective, propose closing the initiative with that evidence instead of writing tickets.
 
 ## 4. Propose the ticket set
+
+Map a matching Superpowers `writing-plans` plan to outcomes. For missing steps use its Task Structure for commands and expected results in each proposed ticket. Create no separate plan or execution handoff. If unavailable, derive checks from the repository.
 
 Propose the smallest set the evidence supports. Reuse a ticket that already owns an outcome. Write the proposed tickets to a file among your working documents. For each ticket give:
 
@@ -87,6 +93,8 @@ A tracker field or transition the provider refuses is recorded on the ticket and
 
 ## 7. Run the units
 
+Pass the profile choice and scope through the coordinator. Leave `ticket-to-pr` dependencies to each worker at the relevant stage.
+
 Follow the `coordinate-sessions` skill: one worker per unit, each in its own worktree, each running `ticket-to-pr`, each reporting through its report directory.
 
 - Every worker prompt gives the local path of the design document as `coordinate-sessions` says. Units are cut from the base, never from the design branch, and do not edit the design document.
@@ -104,7 +112,7 @@ Tick a unit on the parent issue when its `done` report passes your check.
 
 ## 8. Carry the pull requests
 
-Start the `pr-to-merge` skill over the repositories of the units. Pass `--no-merge` unless the state document records the user's merge authorization for that repository; pass `--authorized` with the date of the user's words the state document records for that authorization (with `--no-merge`, the date of the user's words that started this initiative). A watch lasts seven days from that date; after that, ask the user again. Its background watcher merges what qualifies, including stacks in order, and you relay the lines it records.
+With the same profile choice and scope, start the `pr-to-merge` skill over the repositories of the units. Pass `--no-merge` unless the state document records the user's merge authorization for that repository; pass `--authorized` with the date of the user's words the state document records for that authorization (with `--no-merge`, the date of the user's words that started this initiative). A watch lasts seven days from that date; after that, ask the user again. Its background watcher merges what qualifies, including stacks in order, and you relay the lines it records.
 
 ## 9. Report
 

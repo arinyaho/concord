@@ -330,3 +330,12 @@ test('author critique reuses verified pstack observations without launching anot
   assert.match(evidence, /do not.*launch.*panel/i);
   assert.match(evidence, /fresh checks on the changed boundary/);
 });
+
+test('initiative planning consumes existing inputs without adding a checkpoint or dispatching twice', () => {
+  const text = skill('initiative-to-prs');
+  assert.match(section(text, '## 1. Find the ground'), /mien exec <profile> --.*verify.*writes.*no fallback/i);
+  assert.match(section(text, '## 3. Write the design'), /Superpowers.*brainstorming.*brief.*checkpoint/);
+  assert.match(section(text, '## 4. Propose the ticket set'), /writing-plans.*Task Structure.*ticket.*no separate plan/i);
+  assert.match(section(text, '## 7. Run the units'), /profile.*scope.*ticket-to-pr.*worker/i);
+  assert.match(section(text, '## 8. Carry the pull requests'), /profile.*scope.*pr-to-merge/i);
+});
