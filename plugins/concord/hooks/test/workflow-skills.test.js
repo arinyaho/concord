@@ -311,7 +311,7 @@ test('code reviews require a scoped pstack pass before readiness in both package
     const root = `plugins/${plugin}/skills`;
     const review = read(`${root}/review-and-fix/SKILL.md`);
     const pass = section(review, '## 6. Record');
-    assert.match(pass, /code changes only.*caller.*pstack.*`\/no-comments`.*base\.\.\.head/i);
+    assert.match(pass, /code changes only.*caller.*pstack.*`\/no-comments` on changed lines in the pinned `base\.\.\.head` diff in an isolated copy/i);
     assert.match(pass, /three-stage.*after pstack code review/i);
     assert.match(pass, /reuse.*successful.*base.*head.*scope/i);
     assert.match(pass, /fixes.*steps 4–5.*remaining rechecks/i);
