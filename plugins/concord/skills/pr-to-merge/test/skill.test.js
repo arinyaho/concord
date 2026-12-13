@@ -67,3 +67,10 @@ test('named profiles cover watcher commands and pstack cannot start a competing 
   const session = fs.readFileSync(path.join(__dirname, '..', 'session.md'), 'utf8');
   assert.match(session, /pstack.*input.*head.*verify.*worktree/i);
 });
+
+test('shared watcher notices do not grant access to another target', () => {
+  const lines = skill.split('## Lines\n')[1].split('| Line |')[0];
+  assert.match(lines, /including preflight.*removed/i);
+  assert.match(lines, /only.*verified.*account.*authorized.*scope/i);
+  assert.match(lines, /otherwise relay only.*no follow-up/i);
+});
