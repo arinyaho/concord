@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const { spawn, spawnSync } = require('node:child_process');
 const runtime = require('../../../runtime/watcher');
 const confined = require('../../../runtime/confined-agent');
@@ -109,14 +110,18 @@ function entryFromArgs(argv) {
   return entry;
 }
 
-// Adds `entry` to the watch list. Numbers add to an entry of numbers; a whole repository replaces them. The date only
-// moves forward, so a `watch add` with the same or an earlier date does not extend an entry, and words older than the
-// entry's date change nothing but can turn merging off. `--confirm` stays until the entry is removed. Confirmations stay.
 function addEntry(list, entry) {
   const key = entry.repo.toLowerCase();
-  const old = list.entries[key];
+  const existing = list.entries[key];
+  const old = existing && !expired(existing) ? existing : null;
+  if (old) {
+    const partial = !entry.whole && (old.whole || old.numbers.some((n) => !entry.numbers.includes(n)));
+    const shared = ['authorized', 'self', 'confirm', 'noMerge', 'checkout', 'automated', 'automatedPaths', 'reviewers', 'reviewerBots', 'blockedLabel', 'model'];
+    if (partial && shared.some((key) => !isDeepStrictEqual(old[key], entry[key]))) {
+      usage('changing shared watch settings requires authorization for all watched targets');
+    }
+  }
   let merged = { ...entry, confirmations: old?.confirmations || {} };
-  // Any invocation lifts the daily session cap.
   if (old && authorizedAt(old.authorized) > authorizedAt(entry.authorized)) merged = { ...old, noMerge: old.noMerge || entry.noMerge, invoked: entry.invoked };
   else if (old) {
     merged.whole = old.whole || entry.whole;

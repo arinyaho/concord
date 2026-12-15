@@ -56,3 +56,23 @@ test('SKILL.md takes the authorization only from the user\'s words, with its dat
   assert.match(skill, /git 2\.38/);
   assert.match(skill, /gh` 2\.48/);
 });
+
+test('named profiles cover watcher commands and pstack cannot start a competing watcher', () => {
+  assert.match(skill, /mien exec <profile> --.*gh api user.*--self/);
+  assert.match(skill, /--checkout.*detached.*fetch.*push.*omit .*--checkout/i);
+  assert.match(skill, /watch add.*task authorization.*all watched targets/i);
+  assert.match(skill, /before.*watch add.*watch status.*expired entries.*active entry.*different.*do not register/i);
+  assert.match(skill, /watcher not started.*terminal.*mien exec <profile> --/);
+  assert.match(skill, /running watcher.*credentials.*account mismatch.*stop/i);
+  assert.match(skill, /pstack.*babysit.*never.*second watcher/i);
+  assert.match(skill, /pstack.*current head.*merge authorization/i);
+  const session = fs.readFileSync(path.join(__dirname, '..', 'session.md'), 'utf8');
+  assert.match(session, /pstack.*input.*head.*verify.*worktree/i);
+});
+
+test('shared watcher notices do not grant access to another target', () => {
+  const lines = skill.split('## Lines\n')[1].split('| Line |')[0];
+  assert.match(lines, /including preflight.*removed/i);
+  assert.match(lines, /only.*verified.*account.*authorized.*scope/i);
+  assert.match(lines, /otherwise relay only.*no follow-up/i);
+});

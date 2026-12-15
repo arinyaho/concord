@@ -26,4 +26,4 @@ The first line is `[to coordinator] <kind>: <one-line summary>`.
 | `done` | The work is finished, or finished except for what the report names |
 | `handoff` | You are past your context limit. Stop at the next stage boundary and say what a successor needs to resume |
 
-A `done` report lists the pull request URL, the head commit, the CI result for that head, the review findings with how each was handled, and each acceptance criterion with its evidence or the statement that it is not met. Report what you ran and its exact result. Never report a push or a pull request you did not verify on the remote.
+A `done` report lists the pull request URL, the head commit, the CI result for that head, the review findings with how each was handled, and each acceptance criterion with its evidence or the statement that it is not met. For `ticket-to-pr` code changes include Concord review status, `/interrogate` and `/no-comments` results, base, head, scope and intent (pinned requirements). Give commands and results. Never report a push or a pull request you did not verify on the remote.

@@ -306,19 +306,56 @@ test('coordinators and fresh reviewers retain scoped access before private reads
   }
 });
 
-test('code reviews require a scoped pstack pass before readiness in both packages', () => {
+test('code reviews require ordered pstack passes before readiness in both packages', () => {
   for (const plugin of ['concord', 'concord-codex']) {
     const root = `plugins/${plugin}/skills`;
     const review = read(`${root}/review-and-fix/SKILL.md`);
     const pass = section(review, '## 6. Record');
-    assert.match(pass, /code changes only.*caller.*pstack.*`\/no-comments` on changed lines in the pinned `base\.\.\.head` diff in an isolated copy/i);
-    assert.match(pass, /three-stage.*after pstack code review/i);
-    assert.match(pass, /reuse.*successful.*base.*head.*scope/i);
+    assert.match(pass, /code changes only.*caller.*pstack.*after Concord fixes and rechecks/i);
+    assert.match(pass, /exclude tickets, designs and docs-only changes/i);
+    assert.match(pass, /three-stage.*once/i);
+    assert.match(pass, /skipped Concord review blocks code readiness/i);
+    assert.match(pass, /^1\. Run `\/interrogate`.*reproduce.*command.*expected.*actual/im);
+    assert.match(pass, /^2\. Run `\/no-comments` on changed lines in the pinned `base\.\.\.head` diff in an isolated copy/im);
+    assert.ok(pass.indexOf('`/interrogate`') < pass.indexOf('`/no-comments`'));
+    assert.match(pass, /before advancing.*retest/i);
+    assert.match(pass, /head changes.*both.*order/i);
+    assert.match(pass, /reuse.*successful.*stage.*base.*head.*scope.*intent/i);
+    assert.match(pass, /record.*each stage.*result, base, head, scope and pinned intent/i);
     assert.match(pass, /fixes.*steps 4–5.*remaining rechecks/i);
     assert.match(pass, /missing.*failed.*pending.*blocker/i);
     const delivery = read(`${root}/ticket-to-pr/SKILL.md`);
-    assert.match(delivery, /before ready.*\/no-comments.*final.*head/i);
+    assert.match(delivery, /before ready.*completed Concord review.*\/interrogate.*\/no-comments.*final.*head/i);
     const routing = read(`${root}/initiative-to-prs/references/model-routing.md`);
+    assert.match(routing, /interrogate.*direct children.*No child starts children/);
+    const worker = read(`${root}/coordinate-sessions/references/worker.md`);
+    assert.match(worker, /Concord review.*interrogate.*no-comments.*base.*head.*scope.*intent/);
     assert.match(routing, /Comment Sicko.*isolated copy.*Only the worker edits its branch/);
   }
+});
+
+test('author critique reuses verified pstack observations without launching another panel', () => {
+  const evidence = section(skill('author-critique'), '## Reuse review evidence');
+  assert.match(evidence, /pstack.*interrogate.*no-comments.*original evidence/i);
+  assert.match(evidence, /suppression.*rule.*consequence/i);
+  assert.match(evidence, /do not.*launch.*panel/i);
+  assert.match(evidence, /fresh checks on the changed boundary/);
+});
+
+test('initiative planning consumes existing inputs without adding a checkpoint or dispatching twice', () => {
+  const text = skill('initiative-to-prs');
+  assert.match(section(text, '## 1. Find the ground'), /mien exec <profile> --.*verify.*writes.*no fallback/i);
+  assert.match(section(text, '## 3. Write the design'), /Superpowers.*brainstorming.*brief.*checkpoint/);
+  assert.match(section(text, '## 4. Propose the ticket set'), /writing-plans.*Task Structure.*ticket.*no separate plan/i);
+  assert.match(section(text, '## 7. Run the units'), /profile.*scope.*ticket-to-pr.*worker/i);
+  assert.match(section(text, '## 8. Carry the pull requests'), /profile.*scope.*pr-to-merge/i);
+});
+
+test('coordination reuses partitions without racing workers or accepting stale reports', () => {
+  const text = skill('coordinate-sessions');
+  const dispatch = section(text, '## 3. Start a worker');
+  assert.match(dispatch, /pstack.*swarm.*dispatching-parallel-agents.*approved units/i);
+  assert.match(dispatch, /active owner.*never.*second/i);
+  assert.match(dispatch, /worker.*local context.*missing or stale/i);
+  assert.match(section(text, '## 5. Check a `done` report'), /ticket-to-pr.*completed Concord review.*interrogate.*no-comments.*base.*head.*scope.*intent/);
 });
